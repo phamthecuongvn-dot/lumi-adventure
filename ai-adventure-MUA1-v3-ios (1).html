@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"/>
+<title>AI Adventure ✨</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;}          /* removes iOS 300ms tap delay */
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;overflow-x:hidden;
+  -webkit-text-size-adjust:100%;}      /* prevent iOS font scaling */
+:root{
+  --r:20px;--sp:18px;--btn-h:58px;
+  --yellow:#FFD93D;--pink:#FF6B9D;--purple:#6C5CE7;--teal:#00CEC9;
+  --orange:#FF7043;--green:#00B894;--blue:#0984E3;--red:#E17055;
+}
+
+/* ════ ANIMATIONS ════ */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes floatS{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes confettiFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(500px) rotate(720deg);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 8px rgba(255,217,61,.4))}50%{filter:drop-shadow(0 0 24px rgba(255,217,61,.9))}}
+@keyframes shimmer{0%{opacity:.4;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}100%{opacity:.4;transform:scale(.96)}}
+@keyframes rise{from{transform:translateY(40px) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes superLumi{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.2) rotate(-5deg)}60%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes wingFlap{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
+@keyframes rainbowBg{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+@keyframes barFill{from{width:0%}to{width:var(--w)}}
+@keyframes starRain{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(360deg);opacity:0}}
+
+.float{animation:float 3s ease-in-out infinite}
+.floatS{animation:floatS 2.5s ease-in-out infinite}
+.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+.slide-up{animation:slideUp .4s ease-out both}
+.shimmer{animation:shimmer 2s ease-in-out infinite}
+.confetti-p{position:absolute;width:10px;height:10px;border-radius:3px;animation:confettiFall 2.8s ease-in forwards;pointer-events:none}
+
+/* ════ SELECTOR SCREEN ════ */
+#sel{
+  min-height:100vh;
+  background:linear-gradient(135deg,#1a0533 0%,#3d1278 40%,#6c5ce7 70%,#a29bfe 100%);
+  display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;
+  position:relative;overflow:hidden;
+}
+#sel::before{content:"✨🌟⭐💫✨🌟⭐💫✨🌟⭐💫✨🌟⭐💫✨";position:absolute;top:10px;left:0;right:0;text-align:center;font-size:20px;opacity:.3;letter-spacing:8px}
+.sel-title{font-size:48px;font-weight:900;color:#fff;text-align:center;text-shadow:0 4px 20px rgba(108,92,231,.8);margin:24px 0 8px;letter-spacing:-1px}
+.sel-sub{color:rgba(255,255,255,.75);font-size:18px;text-align:center;margin-bottom:36px}
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;max-width:760px;width:100%}
+.ep-card{-webkit-appearance:none;appearance:none;
+  border-radius:24px;background:rgba(255,255,255,.12);
+  border:2px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  padding:24px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  cursor:pointer;transition:all .25s;color:#fff;position:relative;overflow:hidden;
+  -webkit-user-select:none;user-select:none;
+  -webkit-appearance:none;
+}
+.ep-card::after{content:"";position:absolute;inset:0;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,0));opacity:0;transition:opacity .25s}
+.ep-card:hover{transform:translateY(-6px) scale(1.03);background:rgba(255,255,255,.2);box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.ep-card:hover::after{opacity:1}
+.ep-num{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.ep-emoji{font-size:44px;margin:4px 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.ep-name{font-size:15px;font-weight:800;text-align:center;line-height:1.3}
+.ep-concept{font-size:12px;opacity:.7;text-align:center;margin-top:2px}
+.ep-done{position:absolute;top:10px;right:10px;background:#FFD93D;color:#5C4400;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px}
+
+/* ════ GAME SCREEN ════ */
+#game{display:none;min-height:100vh;position:relative;overflow-x:hidden}
+#game.on{display:block}
+
+/* ════ TOP BAR ════ */
+.topbar{position:-webkit-sticky;position:-webkit-sticky;position:sticky;top:0;z-index:50;
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  -webkit--webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.tb-pill{border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.tb-xp{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;color:#fff;border:2px solid rgba(255,255,255,.3)}
+.tb-dots{display:flex;gap:6px;align-items:center}
+.tb-dot{height:10px;border-radius:999px;transition:all .35s;background:rgba(255,255,255,.3)}
+.tb-dot.cur{width:28px;background:#fff}
+.tb-dot.done{width:10px;background:rgba(255,255,255,.75)}
+.tb-dot.todo{width:10px}
+
+/* ════ STAGE ════ */
+.stage{max-width:720px;margin:0 auto;padding:20px 16px 80px;display:flex;flex-direction:column;align-items:center;gap:24px;position:relative;z-index:10}
+
+/* ════ LUMI ════ */
+.lumi-wrap{filter:drop-shadow(0 16px 32px rgba(0,0,0,.25))}
+
+/* ════ SPEECH BUBBLE ════ */
+.bubble{
+  position:relative;max-width:480px;width:100%;
+  background:#fff;border-radius:28px;padding:22px 26px;
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+  animation:slideUp .4s ease-out both;
+}
+.bubble::before{content:"";position:absolute;left:-12px;top:28px;width:24px;height:24px;background:#fff;transform:rotate(45deg);border-radius:4px;box-shadow:-4px 4px 8px rgba(0,0,0,.06)}
+.bubble p{font-size:18px;line-height:1.7;color:#2D2D3A;font-weight:500}
+.bubble p+p{margin-top:10px}
+.bubble.dark{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bubble.dark::before{background:rgba(255,255,255,.12)}
+.bubble.dark p{color:#fff}
+
+/* ════ NARRATION ════ */
+.narr{color:#fff;font-size:18px;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.25);max-width:480px;animation:slideUp .4s ease-out both}
+
+/* ════ BIG BUTTON ════ */
+.btn{
+  font-size:20px;font-weight:800;border:none;cursor:pointer;
+  -webkit-appearance:none;appearance:none;        /* iOS button reset */
+  border-radius:999px;padding:0 40px;height:var(--btn-h);
+  box-shadow:0 8px 0 rgba(0,0,0,.2),0 12px 24px rgba(0,0,0,.2);
+  transition:transform .12s,box-shadow .12s;
+  animation:slideUp .4s .2s ease-out both;
+  display:flex;align-items:center;gap:10px;
+  min-height:58px;                               /* iOS min touch */
+  -webkit-user-select:none;user-select:none;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.2),0 6px 12px rgba(0,0,0,.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.y{background:var(--yellow);color:#5C4400}
+.btn.w{background:#fff;color:var(--purple)}
+.btn.g{background:var(--green);color:#fff}
+.btn.p{background:var(--purple);color:#fff}
+
+/* ════ INSTRUCTION BADGE ════ */
+.instr{
+  background:rgba(255,255,255,.92);border-radius:999px;
+  padding:12px 24px;font-weight:700;font-size:16px;text-align:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);color:#2D2D3A;
+  max-width:480px;animation:slideUp .3s ease-out both;
+}
+.instr.dk{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff}
+
+/* ════ CRITTER / LEAF BUTTONS ════ */
+.item-btn{
+  background:#fff;border-radius:20px;border:none;padding:10px;
+  cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.15);
+  transition:all .2s;animation:pop .4s cubic-bezier(.34,1.56,.64,1) both;
+  -webkit-appearance:none;appearance:none;
+  -webkit-user-select:none;user-select:none;
+  min-width:44px;min-height:44px;            /* iOS HIG min touch */
+}
+.item-btn:hover{transform:translateY(-5px) scale(1.05);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.item-btn.sel{transform:translateY(-8px) scale(1.1);box-shadow:0 0 0 5px var(--yellow),0 12px 28px rgba(0,0,0,.2)}
+
+/* ════ DROP ZONES ════ */
+.zone-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.zone{
+  min-width:140px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  border-radius:24px;border:4px dashed rgba(255,255,255,.6);
+  background:rgba(255,255,255,.15);padding:18px 16px;
+  cursor:pointer;transition:all .2s;
+  -webkit--webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  -webkit-user-select:none;user-select:none;
+}
+.zone:hover{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.9)}
+.zone.shake{animation:shake .4s ease-in-out;border-color:#FF6B9D}
+.zone-emoji{font-size:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.15))}
+.zone-label{font-weight:800;font-size:16px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.2)}
+.zone-placed{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:28px}
+
+/* ════ QUIZ CARD ════ */
+.quiz-card{
+  width:100%;max-width:480px;border-radius:28px;
+  padding:24px;box-shadow:0 16px 40px rgba(0,0,0,.2);
+  animation:slideUp .4s ease-out both;
+}
+.quiz-card.lt{background:#fff}
+.quiz-card.dk{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.quiz-q{font-weight:800;font-size:20px;text-align:center;margin-bottom:18px}
+.quiz-q.lt{color:#2D2D3A}.quiz-q.dk{color:#fff}
+.opt{
+  display:block;width:100%;text-align:left;border-radius:18px;border:3px solid;
+  background:transparent;padding:14px 20px;font-size:17px;font-weight:700;
+  cursor:pointer;margin-bottom:12px;transition:all .18s;
+}
+.opt.lt-idle{border-color:#E8E4FF;color:#2D2D3A;background:#F8F7FF}
+.opt.lt-idle:hover{border-color:var(--purple);background:#EDE9FF}
+.opt.lt-sel{border-color:var(--purple);background:#EDE9FF;color:var(--purple)}
+.opt.dk-idle{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.85);background:rgba(255,255,255,.07)}
+.opt.dk-idle:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.15)}
+.opt.dk-sel{border-color:var(--yellow);background:rgba(255,217,61,.15);color:#fff}
+.opt.ok{border-color:#00B894;background:rgba(0,184,148,.15);color:#00B894}
+.opt.bad{border-color:#FF6B9D;background:rgba(255,107,157,.12);color:#FF6B9D}
+.quiz-fb{text-align:center;font-weight:700;font-size:15px;margin-top:12px;padding:10px 16px;border-radius:12px}
+.quiz-fb.ok{background:rgba(0,184,148,.15);color:#00B894}
+.quiz-fb.bad{background:rgba(255,107,157,.12);color:#FF6B9D}
+
+/* ════ APPLY — THỬ THÁCH MỚI ════ */
+.apply-banner{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#FF7043,#FFD93D);color:#5C4400;font-weight:900;font-size:13px;letter-spacing:.04em;padding:8px 20px;border-radius:999px;box-shadow:0 6px 16px rgba(255,112,67,.35);animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+
+/* ════ AI CÓ THỂ SAI ════ */
+.ai-banner{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#6C5CE7;font-weight:900;font-size:13px;letter-spacing:.04em;padding:8px 20px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.15);animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.ai-guess-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.ai-guess-btn{font-size:19px;font-weight:800;border:none;cursor:pointer;border-radius:20px;padding:16px 30px;box-shadow:0 8px 0 rgba(0,0,0,.2),0 12px 24px rgba(0,0,0,.15);transition:transform .12s;animation:slideUp .35s ease-out both}
+.ai-guess-btn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.2),0 6px 12px rgba(0,0,0,.15)}
+.ai-guess-btn.yes{background:#00B894;color:#fff}
+.ai-guess-btn.no{background:#FF6B9D;color:#fff}
+.reveal-card{width:100%;max-width:480px;background:#fff;border-radius:24px;padding:22px 26px;box-shadow:0 16px 40px rgba(0,0,0,.2);text-align:center;animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.reveal-card p{font-size:16px;color:#2D2D3A;font-weight:600;line-height:1.6;margin:0}
+.reveal-lesson{margin-top:12px;background:#F4F1FF;border-radius:14px;padding:12px 16px;font-weight:800;color:#6C5CE7;font-size:15px}
+
+/* ════ RECALL — NÓI CHO LUMI NGHE ════ */
+.recall-banner{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#00B894;font-weight:900;font-size:13px;letter-spacing:.04em;padding:8px 20px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.15);animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.recall-target{min-height:56px;width:100%;max-width:480px;background:rgba(255,255,255,.92);border-radius:18px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.recall-word{background:linear-gradient(135deg,#FFD93D,#FF6B9D);color:#5C4400;font-weight:800;font-size:16px;padding:8px 14px;border-radius:12px;animation:pop .3s cubic-bezier(.34,1.56,.64,1) both}
+.recall-bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:480px}
+.recall-chip{background:#fff;border:3px solid #E8E4FF;color:#2D2D3A;font-weight:800;font-size:16px;padding:10px 16px;border-radius:14px;cursor:pointer;transition:all .15s;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.recall-chip:hover{border-color:var(--purple);background:#EDE9FF}
+.recall-chip.used{opacity:0;pointer-events:none;transform:scale(.5)}
+.recall-chip.shake{animation:shake .4s ease-in-out;border-color:#FF6B9D}
+
+/* ════ CRYSTAL MAP (màn chọn tập) ════ */
+.crystal-strip{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:520px;margin-bottom:28px;background:rgba(255,255,255,.1);border-radius:20px;padding:14px 18px;border:2px solid rgba(255,255,255,.2)}
+.crystal-slot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:19px;border-radius:10px;background:rgba(255,255,255,.08);transition:all .3s}
+.crystal-slot.got{background:rgba(255,217,61,.22);animation:shimmer 2.2s ease-in-out infinite}
+.crystal-title{width:100%;text-align:center;color:rgba(255,255,255,.7);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+
+/* ════ ML DEMO ════ */
+.ml-brain{
+  width:100%;max-width:320px;background:rgba(255,255,255,.92);
+  border-radius:24px;padding:18px 22px;box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.ml-bar-track{height:22px;border-radius:999px;background:#E8E4FF;overflow:hidden;margin:8px 0 4px}
+.ml-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#a29bfe,var(--purple));transition:width .8s cubic-bezier(.4,0,.2,1)}
+.ml-item-card{
+  background:#fff;border-radius:24px;padding:16px 20px;
+  box-shadow:0 10px 28px rgba(0,0,0,.15);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  animation:pop .4s cubic-bezier(.34,1.56,.64,1) both;min-width:160px;
+}
+
+/* ════ NEURAL NET ════ */
+.nn-prog{display:flex;align-items:center;gap:8px}
+.nn-prog-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+.nn-prog-dot.lit{background:var(--yellow);box-shadow:0 0 10px var(--yellow);transform:scale(1.2)}
+
+/* ════ REWARD CARD ════ */
+.reward-card{
+  background:#fff;border-radius:32px;padding:28px 36px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  animation:rise .6s cubic-bezier(.34,1.56,.64,1) both;
+  max-width:420px;width:100%;
+}
+.medal-wrap{
+  width:100px;height:100px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  animation:shimmer 2s ease-in-out infinite;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+
+/* ════ BACKGROUNDS ════ */
+.bg-ep1{background:linear-gradient(160deg,#87CEEB 0%,#60A5FA 30%,#A8EDBB 70%,#6EE7B7 100%)}
+.bg-ep2{background:linear-gradient(160deg,#1a5c1a 0%,#2d7a2d 40%,#4CAF50 70%,#81C784 100%)}
+.bg-ep3{background:linear-gradient(160deg,#0a0520 0%,#1a0a40 40%,#2d1b6e 70%,#4a2d9e 100%)}
+.bg-ep4{background:linear-gradient(160deg,#5D4037 0%,#8D6E63 30%,#FF8F00 60%,#FFD54F 100%)}
+.bg-ep5{background:linear-gradient(160deg,#01114d 0%,#0337a6 40%,#0984E3 70%,#74b9ff 100%)}
+.bg-ep6{background:linear-gradient(160deg,#4a0040 0%,#8e0060 40%,#FF6B9D 70%,#FFB3D1 100%)}
+.bg-ep7{background:linear-gradient(160deg,#004d40 0%,#00796B 40%,#00CEC9 70%,#81ECEC 100%)}
+.bg-ep8{background:linear-gradient(160deg,#1a1a2e 0%,#16213e 40%,#0f3460 70%,#533483 100%)}
+.bg-ep9{background:linear-gradient(160deg,#FF6B6B 0%,#FFA07A 25%,#FFD93D 50%,#6BCB77 75%,#4D96FF 100%)}
+.bg-ep10{background:radial-gradient(ellipse at 50% 30%,#FFE38A 0%,#FF8FA3 40%,#a29bfe 70%,#1a0533 100%)}
+
+/* ════ BG DECOS ════ */
+#bg-decos{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco-sun{position:absolute;border-radius:50%;animation:float 4s ease-in-out infinite}
+.deco-star-bg{position:absolute;border-radius:50%;background:#fff;animation:shimmer 2s ease-in-out infinite}
+.deco-tree{position:absolute;border-radius:50%;top:0;animation:float 3.5s ease-in-out infinite}
+.deco-cloud{position:absolute;border-radius:999px;background:rgba(255,255,255,.7)}
+.deco-sparkle{position:absolute;font-size:22px;animation:floatS 3s ease-in-out infinite;opacity:.7}
+
+/* ════ CONFETTI ════ */
+#confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden}
+
+/* ════ SUPER LUMI transition ════ */
+.super-flash{
+  position:fixed;inset:0;background:#fff;z-index:200;
+  animation:flashOut .6s .3s ease-out forwards;
+}
+@keyframes flashOut{0%{opacity:1}100%{opacity:0;pointer-events:none}}
+
+/* ── iOS safe area ── */
+@supports(padding:max(0px)){
+  .topbar{padding-top:max(12px,env(safe-area-inset-top));}
+  #sel{padding-top:max(40px,calc(40px + env(safe-area-inset-top)));}
+  .stage{padding-bottom:max(80px,calc(80px + env(safe-area-inset-bottom)));}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ EPISODE SELECT ═══════ -->
+
+<!-- Loading overlay — hiện ngay khi mở, ẩn khi JS chạy xong -->
+<div id="loading" style="
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#1a0533,#6c5ce7);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;font-family:sans-serif;
+">
+  <div style="font-size:64px;animation:spin 2s linear infinite">🤖</div>
+  <div style="font-size:22px;font-weight:800;color:#fff">AI ADVENTURE</div>
+  <div style="font-size:15px;color:rgba(255,255,255,.7)">Đang tải...</div>
+  <div style="width:200px;height:8px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden">
+    <div id="load-bar" style="height:100%;width:0%;background:#FFD93D;border-radius:999px;transition:width .3s"></div>
+  </div>
+</div>
+<div id="sel">
+  <div class="float" style="font-size:72px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.3))">🤖</div>
+  <div class="sel-title">AI ADVENTURE</div>
+  <div class="sel-sub">Cùng Lumi khám phá trí tuệ nhân tạo! 🚀</div>
+  <div id="crystal-map"></div>
+  <div class="ep-grid" id="ep-grid"></div>
+</div>
+
+<!-- ═══════ GAME ═══════ -->
+<div id="game">
+  <div id="bg-decos"></div>
+  <div id="confetti-layer"></div>
+  <div class="topbar" id="topbar"></div>
+  <div class="stage" id="stage"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// EPISODE METADATA
+// ════════════════════════════════════════
+const EP_META = [
+  {num:1,emoji:"🌳",name:"Người bạn từ hành tinh khác",concept:"AI là gì?",bg:"bg-ep1",done:true,crystal:"💎",crystalName:"Pha lê AI"},
+  {num:2,emoji:"🍀",name:"Cuộc phiêu lưu rừng cây",concept:"Machine Learning",bg:"bg-ep2",done:true,crystal:"💚",crystalName:"Pha lê Học"},
+  {num:3,emoji:"🔮",name:"Cánh cổng bí mật",concept:"Neural Network",bg:"bg-ep3",done:true,crystal:"🔮",crystalName:"Pha lê Kết nối"},
+  {num:4,emoji:"💎",name:"Kho báu dữ liệu",concept:"Data — Thức ăn của AI",bg:"bg-ep4",done:true,crystal:"🟡",crystalName:"Pha lê Dữ liệu"},
+  {num:5,emoji:"👁️",name:"Đôi mắt kỳ diệu",concept:"Computer Vision",bg:"bg-ep5",done:true,crystal:"🔵",crystalName:"Pha lê Thị giác"},
+  {num:6,emoji:"🎵",name:"Tai nghe ma thuật",concept:"Voice Recognition",bg:"bg-ep6",done:true,crystal:"💗",crystalName:"Pha lê Âm thanh"},
+  {num:7,emoji:"🎯",name:"Người bạn hay đoán",concept:"Recommendation AI",bg:"bg-ep7",done:true,crystal:"🟢",crystalName:"Pha lê Dự đoán"},
+  {num:8,emoji:"🤖",name:"Người bạn robot",concept:"AI + Robotics",bg:"bg-ep8",done:true,crystal:"⚙️",crystalName:"Pha lê Hành động"},
+  {num:9,emoji:"🎨",name:"Họa sĩ robot",concept:"Generative AI",bg:"bg-ep9",done:true,crystal:"🌈",crystalName:"Pha lê Sáng tạo"},
+  {num:10,emoji:"🌟",name:"Lumi và lời hứa",concept:"AI Ethics + Tổng kết",bg:"bg-ep10",done:true,crystal:"🌟",crystalName:"Pha lê Trách nhiệm"},
+];
+
+// ════ CRYSTAL MAP (lưu bằng localStorage — không cần backend) ════
+function getCrystals(){
+  try{return JSON.parse(localStorage.getItem("aiadv_crystals")||"[]");}catch(e){return [];}
+}
+function collectCrystal(epNum){
+  const cur=getCrystals();
+  if(!cur.includes(epNum)){
+    cur.push(epNum);
+    try{localStorage.setItem("aiadv_crystals",JSON.stringify(cur));}catch(e){}
+  }
+}
+function renderCrystalMap(){
+  const got=getCrystals();
+  const el=document.getElementById("crystal-map");
+  if(!el)return;
+  el.innerHTML=`<div class="crystal-strip">
+    <div class="crystal-title">🗺️ Bản đồ Pha Lê AI — ${got.length}/10</div>
+    ${EP_META.map(m=>`<div class="crystal-slot${got.includes(m.num)?" got":""}" title="${m.crystalName}">${got.includes(m.num)?m.crystal:"⚪"}</div>`).join("")}
+  </div>`;
+}
+
+const EPISODES = {};
+
+// ════════════════════════════════════════
+// EPISODE DATA
+// ════════════════════════════════════════
+EPISODES[1] = { badge:{name:"Người bạn đầu tiên",desc:"Đã giúp Lumi nhớ mảnh ký ức đầu tiên!",medal:"🏅"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"hidden",narr:"Một buổi chiều đẹp trời, bé đang chơi trong công viên...",bubble:["Ồ! Có gì đó sáng lấp lánh rơi xuống kìa!"],cta:"Chạy lại xem nào! 🏃"},
+    {type:"dialogue",id:"s2",mood:"curious",bubble:["Chào bạn! Mình là Lumi! Mình bị lạc từ hành tinh Techno...","Mình không nhớ gì cả! Chỉ biết mình cần học để tìm lại ký ức!","Máy tính cũng có thể học như chúng ta đấy! Mình sẽ giải thích cho bạn nghe!"],cta:"Kể đi Lumi! 👂"},
+    {type:"classify",id:"s3",mood:"explaining",bubble:["Bạn thấy ảnh mèo và chó, bạn nhận ra ngay đúng không?","AI cũng vậy! AI xem thật nhiều ảnh rồi TỰ học cách phân biệt! 🧠"],instr:"👆 Chọn từng bạn rồi thả vào đúng nhóm nhé!",groups:[{id:"cat",label:"Mèo 🐱"},{id:"dog",label:"Chó 🐶"}],isLeaf:false,items:[{id:"c1",kind:"cat",v:"orange"},{id:"d1",kind:"dog",v:"brown"},{id:"c2",kind:"cat",v:"gray"},{id:"d2",kind:"dog",v:"golden"},{id:"c3",kind:"cat",v:"black"},{id:"d3",kind:"dog",v:"spotted"}],ok:"🎉 Tuyệt vời! Bạn vừa làm đúng những gì AI làm đấy!"},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Lumi bị lạc mất mấy món đồ chơi trong phòng! 🧸🏀🚗🧸🏀🚗"],q:"Nếu cho AI xem thật nhiều đồ chơi như thế này, AI có thể học cách nhận ra chúng không?",opts:[{id:"a",t:"✅ Có — vì AI học từ rất nhiều ví dụ",ok:true},{id:"b",t:"❌ Không — AI phải được lập trình sẵn từng món"}],xp:10,ok:"🎉 Đúng vậy! Giống hệt bài học vừa rồi — dù là mèo/chó hay đồ chơi, AI đều học từ ví dụ!",bad:"💡 Nhớ lại nhé: điều quan trọng nhất là AI học từ RẤT NHIỀU ví dụ — dù ví dụ đó là gì!"},
+    {type:"aiwrong",id:"s3c",mood:"curious",bubble:["Lumi đưa AI xem một món đồ chơi hoàn toàn mới — AI chưa từng thấy trước đây! 🛸"],guessLabel:"🤖 AI đoán: \"Đây có thể là... một quả bóng?\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI đoán chưa đúng! Vì đây là món đồ chơi mà AI CHƯA TỪNG được xem ví dụ nào giống vậy cả.",lesson:"AI không phải lúc nào cũng đúng — nhất là với thứ nó chưa từng học!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Giờ con nói lại cho Lumi nghe điều quan trọng nhất tập này nhé! 🗣️"],words:["AI","học","từ","ví","dụ"],chips:[{word:"từ",idx:2},{word:"AI",idx:0},{word:"dụ",idx:4},{word:"học",idx:1},{word:"ví",idx:3}],successLine:"🌟 Chính xác! Đó là điều quan trọng nhất của tập này!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Giúp mình nhớ lại ký ức nào! Trả lời đúng là mình nhớ được! 🙏"],q:"AI học bằng cách nào?",opts:[{id:"a",t:"📊 Học từ dữ liệu — xem nhiều ví dụ",ok:true},{id:"b",t:"✨ Học từ phép thuật"},{id:"c",t:"📚 Tự đọc sách"}],xp:10,ok:"✅ Đúng rồi! AI nhìn hàng triệu ví dụ và tự học!",bad:"💡 Gợi ý: AI cần xem RẤT NHIỀU ví dụ thực tế để học!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình vừa nhớ ra! Mình đến từ hành tinh Techno! ✨","Cảm ơn bạn! Hẹn gặp lại ở tập sau nhé! 🌟"],rewardLine:"Huy hiệu mới đã mở khóa!"},
+  ]};
+
+EPISODES[2] = { badge:{name:"Nhà phân loại",desc:"Đã giúp Lumi phân loại lá trong khu rừng bí ẩn!",medal:"🌿"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"happy",bubble:["Lumi và bé bước vào khu rừng xanh mát đầy màu sắc! 🌲","Ôi nhìn kìa — bao nhiêu là lá! Làm sao phân biệt được nhỉ?"],cta:"Khám phá thôi! 🌿"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Đây là Machine Learning — Học Máy! 🤖","Máy tính tự TÌM RA QUY LUẬT khi được xem nhiều ví dụ!","Mình cho máy xem 100 lá sồi, 100 lá phong → nó tự biết phân biệt! 🍃"],cta:"Thú vị quá! Thử ngay! ⚡"},
+    {type:"ml-demo",id:"s3",mood:"happy",bubble:["Xem này! Mỗi lần bạn bấm, máy tính sẽ học thêm một ví dụ! 📚"],instr:"👆 Bấm NÚT ĐỎ để dạy máy học nhé!",
+      items:[{kind:"oak",label:"🌿 Lá sồi"},{kind:"maple",label:"🍁 Lá phong"},{kind:"oak",label:"🌿 Lá sồi"},{kind:"maple",label:"🍁 Lá phong"},{kind:"oak",label:"🌿 Lá sồi"}],
+      done:"🎓 Máy tính đã học xong! Giờ nó biết phân biệt rồi!"},
+    {type:"classify",id:"s4",mood:"hopeful",bubble:["Bây giờ đến lượt BẠN thử làm như máy tính nhé! 💪","Phân loại đúng các chiếc lá này!"],instr:"👆 Chọn lá rồi thả vào đúng nhóm nào!",groups:[{id:"oak",label:"Lá sồi 🌿"},{id:"maple",label:"Lá phong 🍁"}],isLeaf:true,items:[{id:"l1",kind:"oak",v:0},{id:"l2",kind:"maple",v:0},{id:"l3",kind:"oak",v:1},{id:"l4",kind:"maple",v:1},{id:"l5",kind:"oak",v:2}],ok:"🌟 Xuất sắc! Bạn học nhanh như một chiếc máy tính!"},
+    {type:"apply",id:"s4b",mood:"hopeful",bubble:["Lumi cho AI xem: 🍎 đỏ → táo, 🍌 vàng → chuối, 🍎 đỏ → táo, 🍌 vàng → chuối."],q:"Giờ Lumi đưa một quả 🥝 màu xanh — AI có CHẮC CHẮN đoán đúng không?",opts:[{id:"a",t:"🤔 Không chắc — vì AI chưa thấy ví dụ giống vậy",ok:true},{id:"b",t:"✅ Chắc chắn đúng 100%"}],xp:10,ok:"🌟 Chính xác! AI chỉ giỏi với những gì nó đã được xem nhiều lần!",bad:"💡 Gợi ý: AI chỉ học được từ những ví dụ nó ĐÃ thấy — quả kiwi thì chưa!"},
+    {type:"aiwrong",id:"s4c",mood:"surprised",bubble:["Lumi thử đưa quả kiwi xanh cho AI đoán xem sao! 🥝"],guessLabel:"🤖 AI đoán: \"Xanh... chắc là... chuối chưa chín!\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI đoán sai rồi! Đây là quả kiwi — một loại quả AI chưa được học qua ví dụ nào cả.",lesson:"AI có thể đoán sai khi gặp điều nó chưa học nhiều!"},
+    {type:"recall",id:"s4d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","tìm","ra","quy","luật","từ","ví","dụ"],chips:[{word:"quy",idx:3},{word:"AI",idx:0},{word:"từ",idx:5},{word:"ra",idx:2},{word:"dụ",idx:7},{word:"tìm",idx:1},{word:"ví",idx:6},{word:"luật",idx:4}],successLine:"🌟 Tuyệt vời! Đó chính là Machine Learning!"},
+    {type:"quiz",id:"s5",mood:"hopeful",bubble:["Thử thách cuối cùng! Bạn đã hiểu Machine Learning chưa? 🎯"],q:"Machine Learning là gì?",opts:[{id:"a",t:"🤖 Máy tự tìm quy luật từ dữ liệu",ok:true},{id:"b",t:"⌨️ Máy làm theo lệnh từng bước"},{id:"c",t:"🧠 Máy tự suy nghĩ như người"}],xp:10,ok:"🎉 Chính xác! Máy TỰ học — không cần ai chỉ từng bước!",bad:"💡 Gợi ý: Điểm mấu chốt là máy TỰ tìm ra quy luật!"},
+    {type:"ending",id:"s6",mood:"sparkle",bubble:["Mình nhớ ra rồi! Có một khu rừng ánh sáng trên hành tinh Techno! 🌳✨","Machine Learning đã giúp mình học được hàng triệu điều về thế giới này!"],rewardLine:"Huy hiệu mới đã mở khóa! 🌟",memory:"🌳 Khu rừng ánh sáng"},
+  ]};
+
+EPISODES[3] = { badge:{name:"Người kết nối",desc:"Đã xây mạng nơ-ron và mở cánh cổng bí mật!",medal:"🔮"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"surprised",bubble:["Cuối khu rừng... một cánh cổng khổng lồ phát sáng! ✨","Lumi: Cổng này chỉ mở khi ta hiểu cách AI SUY NGHĨ!"],cta:"Khám phá bí mật! 🔍"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Não người có hàng tỷ tế bào thần kinh kết nối với nhau! 🧠","AI cũng có thứ tương tự gọi là Neural Network — Mạng Nơ-ron!","Càng nhiều kết nối → AI càng thông minh hơn! 💡"],cta:"Hiểu rồi! Xây ngay! 🏗️"},
+    {type:"neural",id:"s3",mood:"hopeful",
+      bubble:["Lumi muốn AI nhận ra quả táo 🍎","Hãy giúp AI bật sáng từng 'nút' thông tin để nhận ra nó!"],
+      instr:"👆 Bấm từng DẤU HIỆU để gửi vào não AI!",
+      clues:[
+        {id:"color", emoji:"🔴", label:"Màu đỏ",   color:"#FF6B9D", node:"Màu sắc"},
+        {id:"shape", emoji:"⭕",  label:"Hình tròn", color:"#6C5CE7", node:"Hình dạng"},
+        {id:"stem",  emoji:"🌿", label:"Có cuống",  color:"#00B894", node:"Đặc điểm"},
+      ],
+      target:{emoji:"🍎", label:"Quả táo!"},
+      done:"⚡ Tất cả dấu hiệu đã kết nối! AI nhận ra được rồi!"},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Lumi muốn AI nhận ra một quả táo bằng mạng nơ-ron! 🍎","Có 3 dấu hiệu: màu đỏ, hình tròn, có cuống."],q:"Để AI nhận ra đúng quả táo, các 'nút' mạng nơ-ron cần làm gì với 3 dấu hiệu đó?",opts:[{id:"a",t:"🔗 Kết nối cả 3 dấu hiệu lại với nhau",ok:true},{id:"b",t:"👁️ Chỉ cần nhìn một dấu hiệu duy nhất"}],xp:10,ok:"🌟 Chính xác! Càng nhiều dấu hiệu được KẾT NỐI, AI càng chắc chắn hơn!",bad:"💡 Gợi ý: Mạng nơ-ron mạnh vì nó KẾT NỐI nhiều dấu hiệu lại với nhau!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Lần này Lumi đưa một quả táo ĐỎ... nhưng bị méo, không tròn lắm! 🍎"],guessLabel:"🤖 AI nói: \"Màu đỏ ✅, có cuống ✅... nhưng hình không tròn ❌ — chắc không phải táo?\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI đoán chưa đúng! Đây vẫn là táo đỏ 🍎, chỉ là hình dạng hơi méo — vì thiếu dấu hiệu 'hình tròn' quen thuộc nên AI phân vân.",lesson:"Khi thiếu một dấu hiệu quen thuộc, AI có thể chưa chắc chắn hoặc đoán sai!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["Các","nút","kết","nối","giúp","AI","xử","lý","thông","tin"],chips:[{word:"kết",idx:2},{word:"Các",idx:0},{word:"AI",idx:5},{word:"lý",idx:7},{word:"nối",idx:3},{word:"nút",idx:1},{word:"tin",idx:9},{word:"giúp",idx:4},{word:"thông",idx:8},{word:"xử",idx:6}],successLine:"🌟 Chính xác! Đó chính là Neural Network!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Thử thách cuối để mở cổng! Bạn sẵn sàng chưa? 🎯"],q:"Neural Network giúp AI làm gì?",opts:[{id:"a",t:"🔗 Kết nối thông tin để ra quyết định",ok:true},{id:"b",t:"⌨️ Làm theo một lệnh duy nhất"},{id:"c",t:"🧠 Suy nghĩ y hệt con người"}],xp:10,ok:"🌟 Tuyệt vời! Mạng nơ-ron KẾT NỐI thông tin → quyết định thông minh!",bad:"💡 Gợi ý: Điểm quan trọng là từ 'KẾT NỐI' nhiều thông tin!"},
+    {type:"grand-ending-ep3",id:"s5",mood:"sparkle",bubble:["CÁNH CỔNG MỞ RA! 🚪✨ Mình nhớ được một mảnh ký ức nữa!","Lumi bắt đầu nhớ lại sứ mệnh của mình... 🌟"],rewardLine:"Huy hiệu mới đã mở khóa! 🔮"},
+  ]};
+
+// ════════════════════════════════════════
+// SVG HELPERS (vibrant, child-friendly)
+// ════════════════════════════════════════
+const PAL={orange:"#F4A259",gray:"#B0AECB",black:"#5A4A7A",brown:"#C4874A",golden:"#F0C060",spotted:"#F0DCC0"};
+const OAK_C=["#4CAF50","#388E3C","#66BB6A"],MAP_C=["#FF7043","#E64A19","#FF8A65"];
+
+function oakSVG(v,sz){const c=OAK_C[v%3];return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><line x1="50" y1="92" x2="50" y2="68" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/><path d="M50 18 C40 18 24 28 22 42 C20 56 28 60 26 64 C32 62 34 57 38 60 C38 66 36 70 40 72 C43 68 45 63 50 65 C55 63 57 68 60 72 C64 70 62 66 62 60 C66 57 68 62 74 64 C72 60 80 56 78 42 C76 28 60 18 50 18Z" fill="${c}"/><line x1="50" y1="26" x2="50" y2="68" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><line x1="50" y1="46" x2="36" y2="56" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/><line x1="50" y1="46" x2="64" y2="56" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/></svg>`;}
+function mapleSVG(v,sz){const c=MAP_C[v%3];return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><line x1="50" y1="92" x2="50" y2="74" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/><path d="M50 12 L57 36 L76 26 L67 46 L86 52 L68 58 L74 78 L50 66 L26 78 L32 58 L14 52 L33 46 L24 26 L43 36 Z" fill="${c}"/><line x1="50" y1="18" x2="50" y2="70" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/></svg>`;}
+function catSVG(v,sz){const c=PAL[v]||PAL.orange;return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><path d="M20 36 L10 8 L38 28 Z" fill="${c}"/><path d="M80 36 L90 8 L62 28 Z" fill="${c}"/><circle cx="50" cy="58" r="34" fill="${c}"/><path d="M24 32 L18 14 L34 26 Z" fill="#FFD7E0"/><path d="M76 32 L82 14 L66 26 Z" fill="#FFD7E0"/><circle cx="38" cy="55" r="6" fill="#2B1A4A"/><circle cx="62" cy="55" r="6" fill="#2B1A4A"/><circle cx="40" cy="53" r="2" fill="#fff"/><circle cx="64" cy="53" r="2" fill="#fff"/><path d="M44 66 Q50 72 56 66" stroke="#2B1A4A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="63" r="5" fill="#FF9EB5"/><line x1="8" y1="60" x2="28" y2="58" stroke="#2B1A4A" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="68" x2="28" y2="66" stroke="#2B1A4A" stroke-width="2" stroke-linecap="round"/><line x1="92" y1="60" x2="72" y2="58" stroke="#2B1A4A" stroke-width="2" stroke-linecap="round"/><line x1="92" y1="68" x2="72" y2="66" stroke="#2B1A4A" stroke-width="2" stroke-linecap="round"/></svg>`;}
+function dogSVG(v,sz){const c=PAL[v]||PAL.brown;return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><ellipse cx="18" cy="44" rx="15" ry="24" fill="${c}" transform="rotate(-20 18 44)"/><ellipse cx="82" cy="44" rx="15" ry="24" fill="${c}" transform="rotate(20 82 44)"/><circle cx="50" cy="58" r="33" fill="${c}"/><ellipse cx="50" cy="70" rx="18" ry="13" fill="#FFF5E0"/><circle cx="50" cy="63" r="7" fill="#2B1A4A"/><circle cx="52" cy="61" r="2.5" fill="#fff"/><circle cx="37" cy="52" r="6" fill="#2B1A4A"/><circle cx="63" cy="52" r="6" fill="#2B1A4A"/><circle cx="39" cy="50" r="2" fill="#fff"/><circle cx="65" cy="50" r="2" fill="#fff"/><path d="M43 76 Q50 82 57 76" stroke="#2B1A4A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;}
+
+function critterSVG(kind,v,sz){return kind==="cat"?catSVG(v,sz):dogSVG(v,sz);}
+function leafSVG(kind,v,sz){return kind==="oak"?oakSVG(v,sz):mapleSVG(v,sz);}
+function itemSVG(ep,kind,v,sz){return ep===2?leafSVG(kind,v,sz):critterSVG(kind,v,sz);}
+
+// ════ LUMI CHARACTER ════
+const LUMI_M={
+  curious:  {eye:"c",mouth:"M74 120 Q96 136 118 120",glow:false,cheek:"#FFB3C6"},
+  explaining:{eye:"c",mouth:"M76 118 Q96 128 116 118",glow:false,cheek:"#FFB3C6"},
+  hopeful:  {eye:"w",mouth:"M78 122 Q96 115 114 122",glow:false,cheek:"#FF80AB"},
+  happy:    {eye:"h",mouth:"M72 118 Q96 140 120 118",glow:false,cheek:"#FF4081"},
+  sparkle:  {eye:"h",mouth:"M70 116 Q96 142 122 116",glow:true,cheek:"#FF4081"},
+  surprised:{eye:"W",mouth:"M88 124 a8 10 0 1 0 16 0 a8 10 0 1 0 -16 0",glow:false,cheek:"#FF80AB"},
+  hidden:   null,
+};
+
+function eyeSVG(shape,cx,ep){
+  if(shape==="h") return `<path d="M${cx-10} 96 Q${cx} 82 ${cx+10} 96" stroke="#2B1A4A" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  if(shape==="W") return `<ellipse cx="${cx}" cy="94" rx="11" ry="13" fill="#2B1A4A"/><circle cx="${cx+4}" cy="89" r="3.5" fill="#fff"/>`;
+  if(shape==="w") return `<ellipse cx="${cx}" cy="95" rx="9" ry="10" fill="#2B1A4A"/><circle cx="${cx+3}" cy="91" r="3" fill="#fff"/>`;
+  return `<ellipse cx="${cx}" cy="96" rx="8" ry="9" fill="#2B1A4A"/><circle cx="${cx+3}" cy="92" r="2.5" fill="#fff"/>`;
+}
+
+function lumiSVG(mood, size, ep=1){
+  if(mood==="hidden") return "";
+  const m = LUMI_M[mood]||LUMI_M.curious;
+  // Episode theming
+  const themes={
+    1:{body1:"#A29BFE",body2:"#6C5CE7",ant:"#6C5CE7",tip:"#FFD93D",ear:"#A29BFE",chest:"#FFD93D"},
+    2:{body1:"#81C784",body2:"#388E3C",ant:"#388E3C",tip:"#FFD93D",ear:"#81C784",chest:"#FFD93D"},
+    3:{body1:"#CE93D8",body2:"#7B1FA2",ant:"#FFD93D",tip:"#FF80AB",ear:"#CE93D8",chest:"#FF80AB"},
+  };
+  const t=themes[ep]||themes[1];
+  const gid=`lg${ep}${mood}`;
+
+  return `<svg viewBox="0 0 192 192" width="${size}" height="${size}" style="overflow:visible;display:block">
+    ${m.glow?`<circle cx="96" cy="104" r="92" fill="url(#g${gid})" opacity="0.6"/>
+    <defs><radialGradient id="g${gid}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE38A" stop-opacity="1"/><stop offset="60%" stop-color="#FF8FA3" stop-opacity=".4"/><stop offset="100%" stop-color="#A29BFE" stop-opacity="0"/></radialGradient></defs>`:""}
+    <defs><linearGradient id="b${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${t.body1}"/><stop offset="100%" stop-color="${t.body2}"/></linearGradient></defs>
+    <!-- antenna -->
+    <line x1="96" y1="38" x2="96" y2="14" stroke="${t.ant}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="96" cy="10" r="8" fill="${t.tip}"/>
+    ${m.glow?`<circle cx="96" cy="10" r="8" fill="${t.tip}" opacity="0.6" style="animation:shimmer 1s ease-in-out infinite"/>`:``}
+    <!-- ears -->
+    <circle cx="30" cy="106" r="14" fill="${t.ear}"/>
+    <circle cx="162" cy="106" r="14" fill="${t.ear}"/>
+    <circle cx="30" cy="106" r="8" fill="${t.body2}" opacity=".3"/>
+    <circle cx="162" cy="106" r="8" fill="${t.body2}" opacity=".3"/>
+    <!-- body -->
+    <rect x="32" y="40" width="128" height="128" rx="50" fill="url(#b${gid})"/>
+    <rect x="32" y="40" width="128" height="128" rx="50" fill="white" opacity=".07"/>
+    <!-- face -->
+    <rect x="52" y="68" width="88" height="76" rx="36" fill="white" opacity=".92"/>
+    <!-- eyes -->
+    ${eyeSVG(m.eye,76,ep)} ${eyeSVG(m.eye,116,ep)}
+    <!-- cheeks -->
+    <ellipse cx="64" cy="114" rx="10" ry="7" fill="${m.cheek}" opacity=".7"/>
+    <ellipse cx="128" cy="114" rx="10" ry="7" fill="${m.cheek}" opacity=".7"/>
+    <!-- mouth -->
+    <path d="${m.mouth}" stroke="#2B1A4A" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+    <!-- chest light -->
+    <circle cx="96" cy="152" r="9" fill="${t.chest}"/>
+    <circle cx="96" cy="152" r="5" fill="${t.body1}" opacity=".6"/>
+  </svg>`;
+}
+
+// SUPER LUMI (Episode 10 transformed form)
+function superLumiSVG(size){
+  return `<svg viewBox="0 0 240 240" width="${size}" height="${size}" style="overflow:visible;display:block">
+    <defs>
+      <radialGradient id="slglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE38A" stop-opacity="1"/><stop offset="50%" stop-color="#FF8FA3" stop-opacity=".6"/><stop offset="100%" stop-color="#A29BFE" stop-opacity="0"/></radialGradient>
+      <linearGradient id="slbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFD93D"/><stop offset="50%" stop-color="#FF8FA3"/><stop offset="100%" stop-color="#A29BFE"/></linearGradient>
+      <linearGradient id="slwing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFD93D" stop-opacity=".9"/><stop offset="100%" stop-color="#A29BFE" stop-opacity=".5"/></linearGradient>
+    </defs>
+    <!-- outer glow ring -->
+    <circle cx="120" cy="124" r="110" fill="url(#slglow)" opacity=".5"/>
+    <!-- WINGS -->
+    <path d="M44 110 Q4 60 20 30 Q36 0 68 40 Q80 70 72 100 Z" fill="url(#slwing)" opacity=".85" style="animation:wingFlap 1.2s ease-in-out infinite"/>
+    <path d="M196 110 Q236 60 220 30 Q204 0 172 40 Q160 70 168 100 Z" fill="url(#slwing)" opacity=".85" style="animation:wingFlap 1.2s ease-in-out infinite;animation-direction:alternate"/>
+    <!-- wing detail lines -->
+    <line x1="44" y1="110" x2="20" y2="30" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <line x1="44" y1="110" x2="44" y2="40" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+    <line x1="196" y1="110" x2="220" y2="30" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <line x1="196" y1="110" x2="196" y2="40" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+    <!-- stars around head -->
+    <text x="28" y="56" font-size="18" style="animation:starPop .5s .1s ease-out both">⭐</text>
+    <text x="192" y="56" font-size="18" style="animation:starPop .5s .2s ease-out both">⭐</text>
+    <text x="108" y="14" font-size="16" style="animation:starPop .5s .3s ease-out both">✨</text>
+    <!-- antenna (upgraded — triple spike) -->
+    <line x1="120" y1="46" x2="120" y2="18" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
+    <line x1="104" y1="46" x2="96"  y2="22" stroke="#FF8FA3" stroke-width="4" stroke-linecap="round"/>
+    <line x1="136" y1="46" x2="144" y2="22" stroke="#A29BFE" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="120" cy="14" r="10" fill="#FFD93D" style="animation:shimmer 1.5s ease-in-out infinite"/>
+    <circle cx="94" cy="20" r="7" fill="#FF8FA3" style="animation:shimmer 1.5s .3s ease-in-out infinite"/>
+    <circle cx="146" cy="20" r="7" fill="#A29BFE" style="animation:shimmer 1.5s .6s ease-in-out infinite"/>
+    <!-- ears (upgraded with gems) -->
+    <circle cx="40" cy="130" r="18" fill="#FF8FA3"/>
+    <circle cx="40" cy="130" r="10" fill="#FFD93D" opacity=".7"/>
+    <circle cx="200" cy="130" r="18" fill="#FF8FA3"/>
+    <circle cx="200" cy="130" r="10" fill="#FFD93D" opacity=".7"/>
+    <!-- body (glowing gradient, wider) -->
+    <rect x="44" y="48" width="152" height="148" rx="60" fill="url(#slbody)"/>
+    <rect x="44" y="48" width="152" height="148" rx="60" fill="white" opacity=".12"/>
+    <!-- rainbow chest panel -->
+    <rect x="72" y="76" width="96" height="90" rx="40" fill="white" opacity=".95"/>
+    <!-- happy star eyes -->
+    <text x="76" y="116" font-size="24" text-anchor="middle">⭐</text>
+    <text x="164" y="116" font-size="24" text-anchor="middle">⭐</text>
+    <!-- big smile -->
+    <path d="M78 134 Q120 162 162 134" stroke="#2B1A4A" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <!-- cheeks -->
+    <ellipse cx="84" cy="140" rx="14" ry="9" fill="#FF80AB" opacity=".7"/>
+    <ellipse cx="156" cy="140" rx="14" ry="9" fill="#FF80AB" opacity=".7"/>
+    <!-- rainbow chest gem -->
+    <circle cx="120" cy="178" r="12" fill="#FFD93D" style="animation:shimmer 1s ease-in-out infinite"/>
+    <circle cx="120" cy="178" r="7" fill="#fff" opacity=".6"/>
+    <!-- crown on top -->
+    <path d="M96 54 L108 36 L120 50 L132 36 L144 54 Z" fill="#FFD93D" stroke="#FF8FA3" stroke-width="2"/>
+    <circle cx="108" cy="38" r="4" fill="#FF8FA3"/>
+    <circle cx="120" cy="52" r="4" fill="#A29BFE"/>
+    <circle cx="132" cy="38" r="4" fill="#00CEC9"/>
+  </svg>`;
+}
+
+// ════════════════════════════════════════
+// BACKGROUNDS
+// ════════════════════════════════════════
+function buildBg(epNum){
+  const decos=document.getElementById("bg-decos");
+  const game=document.getElementById("game");
+  const meta=EP_META[epNum-1];
+  game.className="on "+meta.bg;
+
+  const d=[];
+  if(epNum===1){
+    d.push(`<div class="deco-sun" style="right:30px;top:20px;width:100px;height:100px;background:#FFE38A;box-shadow:0 0 60px 20px rgba(255,227,138,.5);animation-delay:0s"></div>`);
+    d.push(`<div class="deco-cloud" style="left:40px;top:70px;width:110px;height:44px;animation:floatS 3s ease-in-out infinite"></div>`);
+    d.push(`<div class="deco-cloud" style="left:120px;top:108px;width:80px;height:34px;animation:floatS 3.5s ease-in-out infinite;animation-delay:.8s"></div>`);
+    d.push(`<div class="deco-sparkle" style="left:16px;top:38%">⭐</div>`);
+    d.push(`<div class="deco-sparkle" style="right:20px;top:48%;animation-delay:1s">🌟</div>`);
+    d.push(`<div style="position:absolute;bottom:0;left:0;right:0;height:160px;background:linear-gradient(to top,#6EE7B7,transparent)"></div>`);
+  } else if(epNum===2){
+    [["3%",200,140,"#2d6e2d","0s"],["22%",160,110,"#3d8e3d","1s"],["60%",220,150,"#1a5c1a",".5s"],["78%",170,120,"#4CAF50","1.4s"]].forEach(([l,w,h,c,dl])=>{
+      d.push(`<div class="deco-tree" style="left:${l};width:${w}px;height:${h}px;background:${c};animation-delay:${dl}"></div>`);
+    });
+    d.push(`<div style="position:absolute;right:60px;top:20px;width:80px;height:80px;border-radius:50%;background:#FFE38A;opacity:.65;filter:blur(6px)"></div>`);
+    d.push(`<div style="position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(to top,#4a2e0a,transparent)"></div>`);
+  } else if(epNum===3){
+    for(let i=0;i<22;i++){
+      d.push(`<div class="deco-star-bg" style="left:${(i*19+7)%93}%;top:${(i*13+5)%58}%;width:${4+i%3}px;height:${4+i%3}px;animation-delay:${(i*.3).toFixed(1)}s"></div>`);
+    }
+  } else {
+    for(let i=0;i<12;i++){
+      d.push(`<div class="deco-sparkle" style="left:${(i*31+8)%88}%;top:${(i*17+10)%70}%;animation-delay:${(i*.4).toFixed(1)}s;font-size:${16+i%10}px;opacity:.5">${["✨","⭐","💫","🌟"][i%4]}</div>`);
+    }
+  }
+  decos.innerHTML=d.join("");
+}
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let G={ep:null,si:0,xp:0,placements:{},sel:null,shakeZone:null,
+       quizSel:null,quizDone:false,
+       mlTaught:0,mlDone:false,
+       nnConns:[],nnSel:null,
+       grandPhase:0,gateOpen:false,
+       superPhase:0};
+
+function gs(patch){G={...G,...patch};render();}
+
+// ════════════════════════════════════════
+// TOPBAR
+// ════════════════════════════════════════
+function renderTopBar(){
+  const ep=G.ep;
+  const total=ep.scenes.length;
+  const dots=Array.from({length:total}).map((_,i)=>`<div class="tb-dot ${i===G.si?"cur":i<G.si?"done":"todo"}"></div>`).join("");
+  document.getElementById("topbar").innerHTML=`
+    <div class="tb-pill">Tập ${EP_META.find(m=>m.done!==undefined&&EPISODES[m.num]===ep)?.num||"?"}</div>
+    <div class="tb-dots">${dots}</div>
+    <div class="tb-xp">⭐ <span id="xpv">${G.xp}</span></div>`;
+}
+
+// ════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════
+const CC=["#FFD93D","#FF6B9D","#6C5CE7","#00CEC9","#00B894","#FF7043","#A29BFE","#81ECEC"];
+function fireConfetti(count=32){
+  const layer=document.getElementById("confetti-layer");
+  layer.innerHTML=Array.from({length:count}).map((_,i)=>{
+    const left=(Math.random()*100).toFixed(1);
+    const delay=(Math.random()*.6).toFixed(2);
+    const color=CC[i%CC.length];
+    const size=8+Math.floor(Math.random()*10);
+    return `<span class="confetti-p" style="left:${left}%;animation-delay:${delay}s;background:${color};width:${size}px;height:${size}px"></span>`;
+  }).join("");
+  setTimeout(()=>layer.innerHTML="",3200);
+}
+
+// ════════════════════════════════════════
+// STAR POP (XP gain)
+// ════════════════════════════════════════
+function showStars(){
+  const xpEl=document.getElementById("xpv");
+  if(!xpEl)return;
+  const rect=xpEl.getBoundingClientRect();
+  const layer=document.getElementById("confetti-layer");
+  const stars=Array.from({length:6}).map((_,i)=>{
+    const a=(i/6)*Math.PI*2, dx=60*Math.cos(a), dy=60*Math.sin(a);
+    return `<span style="position:fixed;left:${rect.left+rect.width/2}px;top:${rect.top}px;font-size:20px;pointer-events:none;animation:starRain 1.2s ${(i*.1).toFixed(1)}s ease-out forwards;transform:translate(${dx.toFixed()}px,${dy.toFixed()}px)">⭐</span>`;
+  }).join("");
+  layer.insertAdjacentHTML("beforeend",stars);
+  setTimeout(()=>{const old=layer.querySelectorAll("span[style*='fixed']");old.forEach(e=>e.remove())},1400);
+}
+
+// ════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════
+function render(){
+  renderTopBar();
+  const scene=G.ep.scenes[G.si];
+  const epNum=Object.keys(EPISODES).find(k=>EPISODES[k]===G.ep);
+  const dark=epNum=="3"&&!G.gateOpen;
+  const st=document.getElementById("stage");
+  const N=+epNum;
+
+  // shared lumi
+  const lumi=(mood,sz)=>scene.mood==="hidden"?"":
+    `<div class="lumi-wrap float" style="filter:drop-shadow(0 16px 32px rgba(0,0,0,.25))">${lumiSVG(mood,sz||220,N)}</div>`;
+
+  // shared bubble
+  const bbl=(lines,dk)=>{
+    const cls=dk?"bubble dark":"bubble";
+    return `<div class="${cls}">${lines.map(l=>`<p>${l}</p>`).join("")}</div>`;
+  };
+
+  // shared button
+  const bigBtn=(label,onclick,cls="y",disabled=false)=>
+    `<button class="btn ${cls}" onclick="${onclick}" ${disabled?"disabled":""}>${label}</button>`;
+
+  if(scene.type==="dialogue"){
+    st.innerHTML=`
+      ${scene.mood!=="hidden"?lumi(scene.mood):""}
+      ${scene.narr?`<div class="narr">${scene.narr}</div>`:""}
+      ${bbl(scene.bubble,dark)}
+      ${bigBtn(scene.cta||"Tiếp tục ➡️","goNext()")}`;
+  }
+
+  else if(scene.type==="classify"){
+    const isLeaf=scene.isLeaf;
+    const remaining=scene.items.filter(it=>!G.placements[it.id]);
+    const allDone=remaining.length===0;
+    const items=scene.items.map(it=>{
+      if(G.placements[it.id]) return "";
+      const sel=G.sel===it.id?"sel":"";
+      const svg=isLeaf?leafSVG(it.kind,it.v,60):critterSVG(it.kind,it.v,60);
+      return `<button class="item-btn ${sel}" onclick="pickItem('${it.id}')">${svg}</button>`;
+    }).join("");
+    const zones=scene.groups.map(g=>{
+      const placed=scene.items.filter(i=>G.placements[i.id]===g.id).map(i=>isLeaf?leafSVG(i.kind,i.v,30):critterSVG(i.kind,i.v,30)).join("");
+      const shk=G.shakeZone===g.id?"shake":"";
+      return `<div class="zone ${shk}" onclick="dropZone('${g.id}')"><div class="zone-emoji">${g.label.split(" ")[1]||""}</div><div class="zone-label">${g.label.split(" ")[0]}</div><div class="zone-placed">${placed}</div></div>`;
+    }).join("");
+    st.innerHTML=`
+      ${lumi(scene.mood,160)}
+      ${bbl(scene.bubble,dark)}
+      <div class="instr${dark?" dk":""}">${scene.instr}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:480px">${items}</div>
+      ${allDone?`<div class="narr" style="font-size:16px">${scene.ok}</div>`:""}
+      <div class="zone-row">${zones}</div>
+      ${bigBtn(allDone?"Tiếp tục ➡️":`Còn ${remaining.length} chưa phân loại`,"goNext()",allDone?"y":"y",!allDone)}`;
+  }
+
+  else if(scene.type==="ml-demo"){
+    const t=G.mlTaught, total=scene.items.length;
+    const pct=Math.round(t/total*100);
+    const cur=(t<total)?scene.items[t]:null;
+    const onclickStr=G.mlDone?"goNext()":"teachNext()";
+    const btnLabel=G.mlDone?`Thử phân loại! 🌿`:`Dạy máy! (${t}/${total}) 👆`;
+    st.innerHTML=`
+      ${lumi(scene.mood,160)}
+      ${bbl(scene.bubble,false)}
+      <div class="instr">${scene.instr}</div>
+      <div class="ml-brain">
+        <p style="text-align:center;font-size:15px;font-weight:800;color:#2D2D3A;margin-bottom:6px">🧠 Bộ não máy tính</p>
+        <div class="ml-bar-track"><div class="ml-bar-fill" style="width:${pct}%"></div></div>
+        <p style="text-align:center;font-size:13px;color:#888;margin-top:4px">Đã học: ${t} / ${total} ví dụ</p>
+      </div>
+      ${cur?`<div class="ml-item-card">
+        <p style="font-size:13px;color:#888;font-weight:700">📖 Đang học...</p>
+        ${leafSVG(cur.kind,t%3,80)}
+        <span style="background:#F4F1FF;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:800;color:#6C5CE7">${cur.label}</span>
+      </div>`:""}
+      ${G.mlDone?`<div class="narr" style="font-size:16px">${scene.done}</div>`:""}
+      <button class="btn y" onclick="${onclickStr}">${btnLabel}</button>`;
+  }
+
+  // ── NEURAL NET EP3 — "Thắp sáng nút" ─────────────────────
+  else if(scene.type==="neural"){
+    const clues=scene.clues||[];
+    const lit=G.nnLit||[];
+    const allLit=lit.length>=clues.length;
+    const recognized=G.nnRecognized;
+    const CX1=60,CX2=190,CX3=330,CY=[45,100,155],MID_CY=100;
+    const connLines=clues.map((cl,i)=>{
+      const isLit=lit.includes(cl.id);
+      return `<line x1="${CX1+28}" y1="${CY[i]}" x2="${CX2-28}" y2="${CY[i]}"
+        stroke="${isLit?cl.color:'rgba(255,255,255,.12)'}" stroke-width="${isLit?4:2}"
+        stroke-dasharray="${isLit?'none':'6 4'}" stroke-linecap="round"/>
+        <line x1="${CX2+28}" y1="${CY[i]}" x2="${CX3-36}" y2="${MID_CY}"
+        stroke="${allLit?cl.color:'rgba(255,255,255,.08)'}" stroke-width="${allLit?3:2}"
+        stroke-dasharray="${allLit?'none':'5 4'}" opacity="${allLit?.9:.5}"/>`;
+    }).join('');
+    const hiddenNodes=clues.map((cl,i)=>{
+      const isLit=lit.includes(cl.id);
+      return `<circle cx="${CX2}" cy="${CY[i]}" r="26"
+        fill="${isLit?cl.color:'rgba(255,255,255,.1)'}"
+        stroke="${isLit?'rgba(255,255,255,.7)':'rgba(255,255,255,.2)'}" stroke-width="3"
+        style="filter:${isLit?`drop-shadow(0 0 10px ${cl.color})`:'none'}"/>
+        <text x="${CX2}" y="${CY[i]+5}" text-anchor="middle" font-size="13"
+          fill="${isLit?'#fff':'rgba(255,255,255,.5)'}" font-weight="700" font-family="sans-serif">${cl.node}</text>`;
+    }).join('');
+    const resultNode=recognized
+      ?`<circle cx="${CX3}" cy="${MID_CY}" r="38" fill="url(#rg3)" stroke="#FFD93D" stroke-width="5"
+          style="filter:drop-shadow(0 0 20px #FFD93D)"/>
+        <text x="${CX3}" y="${MID_CY-6}" text-anchor="middle" font-size="28">${scene.target.emoji}</text>
+        <text x="${CX3}" y="${MID_CY+18}" text-anchor="middle" font-size="11" fill="#fff" font-weight="800" font-family="sans-serif">${scene.target.label}</text>`
+      :`<circle cx="${CX3}" cy="${MID_CY}" r="38"
+          fill="${allLit?'rgba(255,217,61,.2)':'rgba(255,255,255,.07)'}"
+          stroke="${allLit?'#FFD93D':'rgba(255,255,255,.2)'}" stroke-width="4"/>
+        <text x="${CX3}" y="${MID_CY-4}" text-anchor="middle" font-size="28">${allLit?'🧠':'❓'}</text>
+        <text x="${CX3}" y="${MID_CY+20}" text-anchor="middle" font-size="10"
+          fill="rgba(255,255,255,.6)" font-weight="700" font-family="sans-serif">${allLit?'Đang xử lý...':'Chờ dữ liệu'}</text>`;
+    const labels=`
+      <text x="${CX1}" y="14" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.6)" font-family="sans-serif">Dấu hiệu</text>
+      <text x="${CX2}" y="14" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.6)" font-family="sans-serif">Xử lý</text>
+      <text x="${CX3}" y="14" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.6)" font-family="sans-serif">Kết quả</text>`;
+    const clueBtns=clues.map(cl=>{
+      const isLit=lit.includes(cl.id);
+      return `<button onclick="nnLitClue('${cl.id}')" ${isLit?'disabled':''} style="
+        display:flex;flex-direction:column;align-items:center;gap:6px;
+        background:${isLit?cl.color:'rgba(255,255,255,.1)'};
+        border:3px solid ${isLit?'rgba(255,255,255,.6)':'rgba(255,255,255,.2)'};
+        border-radius:20px;padding:14px 10px;min-width:88px;cursor:${isLit?'default':'pointer'};
+        transition:all .35s;box-shadow:${isLit?`0 0 18px ${cl.color}`:'none'};
+        transform:${isLit?'scale(1.06)':'scale(1)'};
+      "><span style="font-size:32px">${cl.emoji}</span>
+        <span style="font-size:13px;font-weight:800;color:#fff">${cl.label}</span>
+        ${isLit?`<span style="font-size:14px">✓ Gửi!</span>`:`<span style="font-size:11px;opacity:.6">Chạm để gửi</span>`}
+      </button>`;
+    }).join('');
+    const dots=clues.map(cl=>
+      `<div style="width:14px;height:14px;border-radius:50%;transition:all .3s;
+        background:${lit.includes(cl.id)?cl.color:'rgba(255,255,255,.2)'};
+        box-shadow:${lit.includes(cl.id)?`0 0 8px ${cl.color}`:'none'}"></div>`
+    ).join('');
+    st.innerHTML=`
+      ${lumi(scene.mood,110)}
+      ${bbl(scene.bubble,true)}
+      <div class="instr dk">${scene.instr}</div>
+      <svg width="380" height="185" style="display:block;overflow:visible">
+        <defs><radialGradient id="rg3" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFD93D"/><stop offset="100%" stop-color="#FF8FA3"/>
+        </radialGradient></defs>
+        ${labels}${connLines}${hiddenNodes}${resultNode}
+      </svg>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${clueBtns}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${dots}
+        <span style="color:rgba(255,255,255,.8);font-size:14px;font-weight:700">
+          ${lit.length}/${clues.length} dấu hiệu đã gửi
+        </span>
+      </div>
+      ${allLit&&!recognized
+        ?bigBtn('Não AI đang xử lý! 🧠','nnRecognize()','p')
+        :allLit&&recognized
+          ?`<div class="narr" style="font-size:16px">${scene.done}</div>
+            ${bigBtn('Mở cổng! 🔓','goNext()','y')}`
+          :`<div style="color:rgba(255,255,255,.5);font-size:14px;font-weight:600">
+              👆 Bấm từng dấu hiệu để gửi vào não AI!
+            </div>`}`;
+  }
+
+
+  else if(scene.type==="quiz"){
+    const isCorrect=G.quizSel&&scene.opts.find(o=>o.id===G.quizSel)?.ok;
+    const cardCls=dark?"dk":"lt"; const qCls=dark?"dk":"lt";
+    const opts=scene.opts.map(o=>{
+      const isSel=G.quizSel===o.id, showRes=G.quizDone&&isSel;
+      let cls=dark?"dk-idle":"lt-idle";
+      if(showRes) cls=o.ok?"ok":"bad"; else if(isSel) cls=dark?"dk-sel":"lt-sel";
+      return `<button class="opt ${cls}" onclick="pickQuiz('${o.id}')" ${G.quizDone&&isCorrect?"disabled":""}>${o.t}</button>`;
+    }).join("");
+    const fb=G.quizDone?`<div class="quiz-fb ${isCorrect?"ok":"bad"}">${isCorrect?scene.ok:scene.bad}</div>`:"";
+    st.innerHTML=`
+      ${lumi(scene.mood,160)}
+      ${bbl(scene.bubble,dark)}
+      <div class="quiz-card ${cardCls}">
+        <div class="quiz-q ${qCls}">${scene.q}</div>
+        ${opts}${fb}
+      </div>
+      ${(!G.quizDone||!isCorrect)
+        ?bigBtn("Trả lời! ✅","submitQuiz()","y",!G.quizSel)
+        :bigBtn(`Nhận +${scene.xp} XP 🌟`,"collectXP()","g")}`;
+  }
+
+  else if(scene.type==="apply"){
+    const isCorrect=G.applySel&&scene.opts.find(o=>o.id===G.applySel)?.ok;
+    const opts=scene.opts.map(o=>{
+      const isSel=G.applySel===o.id, showRes=G.applyDone&&isSel;
+      let cls=dark?"dk-idle":"lt-idle";
+      if(showRes) cls=o.ok?"ok":"bad"; else if(isSel) cls=dark?"dk-sel":"lt-sel";
+      return `<button class="opt ${cls}" onclick="pickApply('${o.id}')" ${G.applyDone&&isCorrect?"disabled":""}>${o.t}</button>`;
+    }).join("");
+    const fb=G.applyDone?`<div class="quiz-fb ${isCorrect?"ok":"bad"}">${isCorrect?scene.ok:scene.bad}</div>`:"";
+    st.innerHTML=`
+      <div class="apply-banner">🧩 THỬ THÁCH MỚI!</div>
+      ${lumi(scene.mood,160)}
+      ${bbl(scene.bubble,dark)}
+      <div class="quiz-card ${dark?"dk":"lt"}">
+        <div class="quiz-q ${dark?"dk":"lt"}">${scene.q}</div>
+        ${opts}${fb}
+      </div>
+      ${(!G.applyDone||!isCorrect)
+        ?bigBtn("Trả lời! ✅","submitApply()","y",!G.applySel)
+        :bigBtn(`Nhận +${scene.xp} XP 🌟`,"collectApplyXP()","g")}`;
+  }
+
+  else if(scene.type==="aiwrong"){
+    st.innerHTML=`
+      <div class="ai-banner">🤔 AI CÓ THỂ SAI</div>
+      ${lumi(scene.mood,150)}
+      ${bbl(scene.bubble,dark)}
+      <div class="reveal-card">
+        <p>${scene.guessLabel}</p>
+      </div>
+      ${!G.aiRevealed?`
+        <div class="instr${dark?" dk":""}">${scene.q}</div>
+        <div class="ai-guess-row">
+          <button class="ai-guess-btn yes" onclick="pickAiGuess('dung')">✅ Đúng</button>
+          <button class="ai-guess-btn no" onclick="pickAiGuess('sai')">❌ Sai</button>
+        </div>`
+      :`
+        <div class="reveal-card">
+          <p>${scene.revealText}</p>
+          <div class="reveal-lesson">💡 ${scene.lesson}</div>
+        </div>
+        ${bigBtn("Đã hiểu! Tiếp tục ➡️","goNext()","y")}`}
+    `;
+  }
+
+  else if(scene.type==="recall"){
+    const done=G.recallBuilt.length>=scene.words.length;
+    const target=scene.words.map((w,i)=>i<G.recallBuilt.length?`<span class="recall-word">${w}</span>`:``).join("");
+    const chips=scene.chips.map((c,idx)=>{
+      const used=G.recallBuilt.includes(idx);
+      const shk=G.recallShake===idx?" shake":"";
+      return `<button class="recall-chip${used?" used":""}${shk}" onclick="tapRecallChip(${idx})" ${used?"disabled":""}>${c.word}</button>`;
+    }).join("");
+    st.innerHTML=`
+      <div class="recall-banner">🗣️ NÓI CHO LUMI NGHE!</div>
+      ${lumi(scene.mood,150)}
+      ${bbl(scene.bubble,dark)}
+      <div class="recall-target">${target||'<span style="color:#aaa;font-weight:600">Chạm vào từ bên dưới theo đúng thứ tự nhé!</span>'}</div>
+      <div class="recall-bank">${chips}</div>
+      ${done?`<div class="narr" style="font-size:16px">${scene.successLine}</div>`:""}
+      ${bigBtn(done?"Tuyệt vời! Tiếp tục ➡️":"Ghép đủ câu để tiếp tục","goNext()","y",!done)}`;
+  }
+
+  else if(scene.type==="ending"){
+    const badge=G.ep.badge;
+    const nextEpNum=N+1;
+    fireConfetti();
+    st.innerHTML=`
+      ${lumi("sparkle",200)}
+      ${bbl(scene.bubble,false)}
+      <div class="reward-card">
+        <p style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#6C5CE7">${scene.rewardLine}</p>
+        <div class="medal-wrap" style="background:linear-gradient(135deg,#FFD93D,#FF6B9D)">${badge.medal}</div>
+        <p style="font-size:20px;font-weight:900;color:#2D2D3A">${badge.name}</p>
+        <p style="font-size:14px;color:#888;text-align:center;max-width:260px">${badge.desc}</p>
+        ${scene.memory?`<div style="display:flex;align-items:center;gap:8px;background:#F4F1FF;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:800;color:#6C5CE7">💾 Ký ức: ${scene.memory}</div>`:""}
+      </div>
+      ${nextEpNum<=10&&EPISODES[nextEpNum]?bigBtn(`Tập ${nextEpNum} →`,`startEp(${nextEpNum})`,"p"):""}
+      ${bigBtn("Chọn tập khác","backToSelect()","w")}`;
+  }
+
+  else if(scene.type==="grand-ending-ep3"){
+    fireConfetti(20);
+    st.innerHTML=`
+      ${lumi("sparkle",200)}
+      ${bbl(scene.bubble,G.gateOpen)}
+      <div class="reward-card">
+        <p style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#7B1FA2">${scene.rewardLine}</p>
+        <div class="medal-wrap" style="background:linear-gradient(135deg,#CE93D8,#7B1FA2)">🔮</div>
+        <p style="font-size:20px;font-weight:900;color:#2D2D3A">${G.ep.badge.name}</p>
+        <p style="font-size:14px;color:#888;text-align:center;max-width:260px">${G.ep.badge.desc}</p>
+      </div>
+      ${bigBtn("Tập 4 → Kho báu dữ liệu!","startEp(4)","p")}
+      ${bigBtn("Chọn tập khác","backToSelect()","w")}`;
+  }
+
+
+  // ── COLLECT (Ep4) ─────────────────────────────────────────
+  else if(scene.type==="collect"){
+    const collected=G.placements;
+    const goodCollected=scene.items.filter(i=>i.good&&collected[i.id]).length;
+    const allGood=goodCollected>=scene.need;
+    const items=scene.items.map(it=>{
+      const got=collected[it.id];
+      if(got) return `<div style="width:80px;text-align:center;opacity:.35;filter:grayscale(1)"><div style="font-size:36px">${it.emoji}</div><div style="font-size:11px;color:#fff;font-weight:700">${it.label}</div></div>`;
+      return `<button class="item-btn" onclick="collectItem('${it.id}')" style="width:80px;padding:10px 6px"><div style="font-size:36px">${it.emoji}</div><div style="font-size:11px;color:#3A3358;font-weight:700">${it.label}</div></button>`;
+    }).join("");
+    const chest=`<div style="text-align:center;background:rgba(255,255,255,.15);border-radius:24px;padding:14px 20px;border:3px solid rgba(255,255,255,.4)">
+      <div style="font-size:36px">🧺</div>
+      <div style="font-size:14px;font-weight:800;color:#fff">${goodCollected} / ${scene.need} dữ liệu tốt</div>
+      <div style="margin-top:8px;height:14px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden">
+        <div style="height:100%;border-radius:999px;background:var(--yellow);width:${Math.min(100,goodCollected/scene.need*100)}%;transition:width .5s"></div>
+      </div></div>`;
+    st.innerHTML=`${lumi(scene.mood,140)}${bbl(scene.bubble,false)}
+      <div class="instr">${scene.instr}</div>
+      ${chest}
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:480px">${items}</div>
+      ${allGood?`<div class="narr" style="font-size:16px">${scene.ok}</div>`:""}
+      ${bigBtn(allGood?"Tiếp tục! ➡️":"Chưa đủ dữ liệu...","goNext()","y",!allGood)}`;
+  }
+
+  // ── PIXEL DRAW (Ep5) ──────────────────────────────────────
+  // ── PIXEL DRAW EP5 — AI đã học 3 hình, bé vẽ rồi AI nhận ra ─
+  else if(scene.type==="pixel-draw"){
+    const SIZE=scene.gridSize||5, TOTAL=SIZE*SIZE;
+    const teachShapes=scene.teachShapes||[];
+    const chosen=G.pixelChosen;        // id of shape the child chose to draw
+    const grid=G.pixelGrid||Array(TOTAL).fill(false);
+    const painted=grid.filter(Boolean).length;
+    const guessed=G.pixelGuess;        // {emoji,label,correct}
+    const CELL=52, GAP=6;
+    const gridW=SIZE*CELL+(SIZE-1)*GAP;
+
+    // ── Phase 0: Show 3 "AI đã học" shapes + ask child to pick one ───
+    if(!chosen){
+      const shapeCards=teachShapes.map(sh=>
+        `<button onclick="choosePixelShape('${sh.id}')" style="
+          display:flex;flex-direction:column;align-items:center;gap:8px;
+          background:rgba(255,255,255,.12);border:3px solid ${sh.color};
+          border-radius:22px;padding:18px 14px;min-width:100px;
+          cursor:pointer;transition:all .2s;
+        ">
+          <span style="font-size:44px">${sh.emoji}</span>
+          <span style="font-size:14px;font-weight:800;color:#fff">${sh.label}</span>
+          <span style="font-size:11px;color:rgba(255,255,255,.6)">Chọn hình này</span>
+        </button>`
+      ).join('');
+      st.innerHTML=`
+        ${lumi(scene.mood,130)}
+        ${bbl(["AI đã được học 3 hình này! 🤖","Bây giờ bé chọn 1 hình rồi vẽ lại — xem AI có nhận ra không nhé!"],false)}
+        <div class="instr">👆 Chọn hình bạn muốn vẽ!</div>
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">${shapeCards}</div>`;
+      return;
+    }
+
+    // ── Phase 1: Draw on grid ─────────────────────────────────
+    const chosenShape=teachShapes.find(s=>s.id===chosen);
+    const cells=Array.from({length:TOTAL}).map((_,i)=>{
+      const filled=grid[i];
+      return `<div onclick="togglePixel(${i})" style="
+        width:${CELL}px;height:${CELL}px;border-radius:10px;cursor:pointer;
+        background:${filled?chosenShape.color:'rgba(255,255,255,.1)'};
+        border:2.5px solid ${filled?'rgba(255,255,255,.5)':'rgba(255,255,255,.15)'};
+        box-shadow:${filled?`0 0 12px ${chosenShape.color}50`:'none'};
+        transition:all .12s;
+      "></div>`;
+    }).join('');
+
+    // "ghost hint" — show the template shape faintly (pixel indices)
+    const hintCells=Array.from({length:TOTAL}).map((_,i)=>{
+      const isHint=(chosenShape.pixels||[]).includes(i);
+      return `<div style="
+        width:${CELL}px;height:${CELL}px;border-radius:10px;
+        background:${isHint?'rgba(255,255,255,.06)':'transparent'};
+        pointer-events:none;
+      "></div>`;
+    }).join('');
+
+    // AI result card
+    const aiCard=guessed?`<div class="pop" style="background:#fff;border-radius:24px;padding:18px 28px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.2);min-width:200px">
+      <div style="font-size:13px;color:#888;font-weight:700">🧠 AI nhận ra đây là...</div>
+      <div style="font-size:52px;margin:8px 0">${guessed.emoji}</div>
+      <div style="font-size:20px;font-weight:900;color:${guessed.correct?'#00B894':'#FF6B9D'}">${guessed.label}</div>
+      <div style="font-size:13px;margin-top:6px;color:${guessed.correct?'#00B894':'#FF6B9D'};font-weight:700">
+        ${guessed.correct?'✅ AI nhận ra đúng rồi!':'🤔 AI nhận ra chưa đúng...'}
+      </div>
+      ${!guessed.correct?`<div style="font-size:12px;color:#888;margin-top:4px">Hình vẽ chưa rõ nên AI bị nhầm!</div>`:''}
+    </div>`:'';
+
+    st.innerHTML=`
+      ${lumi(scene.mood,100)}
+      ${bbl([`Bé đang vẽ: ${chosenShape.emoji} ${chosenShape.label}`,scene.bubble[1]||"Vẽ rõ hình vào nhé, AI sẽ cố nhận ra! 🧠"],false)}
+      <div class="instr">✏️ Chạm vào ô để tô màu — vẽ hình ${chosenShape.emoji} nhé!</div>
+
+      <!-- ghost hint layer + draw layer stacked -->
+      <div style="position:relative">
+        <div style="display:grid;grid-template-columns:repeat(${SIZE},${CELL}px);gap:${GAP}px;
+          padding:14px;background:rgba(0,0,0,.25);border-radius:20px;position:absolute;top:0;left:0">
+          ${hintCells}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(${SIZE},${CELL}px);gap:${GAP}px;
+          padding:14px;background:rgba(0,0,0,.25);border-radius:20px;position:relative">
+          ${cells}
+        </div>
+      </div>
+
+      <!-- AI result -->
+      ${aiCard}
+
+      <!-- count + buttons -->
+      <div style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">
+        ${painted} ô đã tô • ${TOTAL-painted} ô còn trống
+      </div>
+      ${guessed
+        ? bigBtn('Tiếp tục! ➡️','goNextPixel()','y')
+        : painted>=5
+          ? `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+               ${bigBtn('AI nhận ra chưa? 🤔','pixelGuess()','p')}
+               ${bigBtn('Vẽ lại 🔄','clearPixels()','w')}
+             </div>`
+          : bigBtn('Tô thêm nữa nào! ✏️','','y',true)
+      }`;
+  }
+
+
+  // ── MATCH (Ep6) ───────────────────────────────────────────
+  else if(scene.type==="match"){
+    const matched=G.placements||{};
+    const selSound=G.sel;
+    const allDone=scene.pairs.every(p=>matched[p.id]);
+    const sounds=scene.pairs.map(p=>`<button class="item-btn${selSound===p.id?" sel":""}" onclick="pickItem('${p.id}')" style="${matched[p.id]?"opacity:.35;filter:grayscale(1);cursor:default":""}">
+      <div style="font-size:22px;font-weight:800;color:#3A3358;text-align:center;padding:4px 8px">${p.sound}</div>
+    </button>`).join("");
+    const imgs=scene.pairs.map(p=>`<button onclick="matchImg('${p.id}')" style="background:#fff;border-radius:16px;border:3px solid ${matched[p.id]?"#00B894":selSound?"rgba(108,92,231,.5)":"rgba(0,0,0,.1)"};padding:10px 14px;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:32px">${p.img}</div>
+      <div style="font-size:12px;font-weight:700;color:#3A3358">${p.label}</div>
+      ${matched[p.id]?`<div style="font-size:10px;color:#00B894;font-weight:800">✓ Đúng!</div>`:""}
+    </button>`).join("");
+    st.innerHTML=`${lumi(scene.mood,130)}${bbl(scene.bubble,false)}
+      <div class="instr">${scene.instr}</div>
+      <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:480px">
+        <div><div style="font-size:13px;font-weight:800;color:rgba(255,255,255,.8);margin-bottom:8px">🔊 Âm thanh</div><div style="display:flex;flex-wrap:wrap;gap:10px">${sounds}</div></div>
+        <div><div style="font-size:13px;font-weight:800;color:rgba(255,255,255,.8);margin-bottom:8px">🖼️ Hình ảnh</div><div style="display:flex;flex-wrap:wrap;gap:10px">${imgs}</div></div>
+      </div>
+      ${allDone?`<div class="narr" style="font-size:16px">🎉 Ghép đúng hết rồi! AI cũng học như vậy đấy!</div>`:""}
+      ${bigBtn("Tiếp tục ➡️","goNext()","y",!allDone)}`;
+  }
+
+  // ── PREFERENCE PREDICT (Ep7) ──────────────────────────────
+  else if(scene.type==="preference"){
+    const round=G.prefRound||0;
+    const picks=G.prefPicks||[];
+    const predicted=G.prefPredicted;
+    if(round<scene.rounds.length){
+      const r=scene.rounds[round];
+      const opts=r.opts.map(o=>`<button class="item-btn" onclick="pickPref('${o.id}','${o.v}')" style="padding:14px 10px;min-width:100px"><div style="font-size:36px">${o.e}</div><div style="font-size:13px;font-weight:700;color:#3A3358;margin-top:4px">${o.l}</div></button>`).join("");
+      st.innerHTML=`${lumi(scene.mood,130)}${bbl(scene.bubble,false)}
+        <div class="instr">${scene.instr}</div>
+        <div style="font-size:18px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.2)">${r.q}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">${opts}</div>
+        <div style="color:rgba(255,255,255,.7);font-size:13px;font-weight:600">Vòng ${round+1} / ${scene.rounds.length}</div>`;
+    } else if(!predicted){
+      const key=picks.join("+");
+      const pred=scene.predictions[key]||{e:"🎁",l:"Bất ngờ đặc biệt"};
+      gs({prefPredicted:pred});
+    } else {
+      st.innerHTML=`${lumi("sparkle",160)}${bbl(scene.bubble,false)}
+        <div class="pop" style="background:#fff;border-radius:28px;padding:24px 36px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.2)">
+          <div style="font-size:14px;color:#888;font-weight:700;margin-bottom:8px">🎯 AI đoán bạn thích...</div>
+          <div style="font-size:64px;margin:8px 0">${predicted.e}</div>
+          <div style="font-size:22px;font-weight:900;color:#6C5CE7">${predicted.l}</div>
+          <div style="font-size:13px;color:#888;margin-top:8px">AI học từ sở thích của bạn!</div>
+        </div>
+        ${bigBtn("Tiếp tục! ➡️","goNext()","y")}`;
+    }
+  }
+
+  // ── ROBOT PROG (Ep8) ──────────────────────────────────────
+  else if(scene.type==="robot-prog"){
+    const moves=G.robotMoves||[];
+    const running=G.robotRunning;
+    const robotPos=G.robotPos||[...scene.start];
+    const goal=scene.goal, gs2=scene.grid;
+    const won=robotPos[0]===goal[0]&&robotPos[1]===goal[1];
+    const grid=Array.from({length:gs2*gs2}).map((_,i)=>{
+      const col=i%gs2,row=Math.floor(i/gs2);
+      const isRobot=robotPos[0]===col&&robotPos[1]===row;
+      const isGoal=goal[0]===col&&goal[1]===row;
+      const isStart=scene.start[0]===col&&scene.start[1]===row&&!isRobot;
+      return `<div style="width:56px;height:56px;border-radius:12px;background:${isRobot?"rgba(108,92,231,.4)":isGoal?"rgba(255,217,61,.3)":"rgba(255,255,255,.08)"};border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:28px;transition:all .3s">
+        ${isRobot?"🤖":isGoal?"⭐":isStart?"🟢":""}
+      </div>`;
+    }).join("");
+    const moveEmojis=["⬆️","⬇️","⬅️","➡️"];
+    const moveStr=moves.map(m=>moveEmojis[m]).join(" ")||"(chưa có lệnh)";
+    const arrowBtns=["⬆️","⬇️","⬅️","➡️"].map((e,i)=>
+      `<button class="btn y" style="font-size:22px;padding:0;width:54px;height:54px;box-shadow:0 4px 0 rgba(0,0,0,.2)" onclick="addMove(${i})">${e}</button>`
+    ).join("");
+    st.innerHTML=`${lumi(scene.mood,120)}${bbl(scene.bubble,false)}
+      <div class="instr">${scene.instr}</div>
+      <div style="display:grid;grid-template-columns:repeat(${gs2},56px);gap:6px;padding:14px;background:rgba(0,0,0,.25);border-radius:20px">${grid}</div>
+      ${won?`<div class="narr" style="color:#FFD93D;font-size:18px">⭐ Robot đến đích rồi! Xuất sắc!</div>`:""}
+      <div style="background:rgba(255,255,255,.12);border-radius:16px;padding:10px 18px;font-size:16px;color:#fff;font-weight:700;max-width:360px;text-align:center">🤖 Lệnh: ${moveStr}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+        ${arrowBtns}
+        <button class="btn w" style="font-size:16px" onclick="runRobot()">🚀 Chạy!</button>
+        <button class="btn w" style="font-size:14px;padding:0 16px" onclick="resetRobot()">🔄</button>
+      </div>
+      ${won?bigBtn("Tiếp tục! ➡️","goNext()","y"):""}`;
+  }
+
+  // ── COLOR PAINT (Ep9) ─────────────────────────────────────
+  else if(scene.type==="color-paint"){
+    const colors=G.paintColors||{};
+    const selColor=G.paintColor||"#FF6B9D";
+    const zones=scene.zones;
+    const W=300,H=300;
+    const zoneSvg=zones.map(z=>{
+      const c=colors[z.id]||z.def;
+      let shape="";
+      if(z.path==="circle") shape=`<circle cx="${z.cx}" cy="${z.cy}" r="${z.r}" fill="${c}" stroke="rgba(255,255,255,.4)" stroke-width="2" style="cursor:pointer" onclick="paintZone('${z.id}')"/>`;
+      else if(z.path==="ellipse") shape=`<ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx}" ry="${z.ry}" fill="${c}" stroke="rgba(255,255,255,.4)" stroke-width="2" style="cursor:pointer" onclick="paintZone('${z.id}')"/>`;
+      else if(z.path==="rect") shape=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${c}" style="${z.z===-1?'':'cursor:pointer'}" ${z.z!==-1?`onclick="paintZone('${z.id}')"`:''}/>`;
+      else if(z.path==="text") shape=`<text x="${z.x}" y="${z.y}" font-size="32" style="cursor:pointer" onclick="paintZone('${z.id}')">⭐</text>`;
+      return shape;
+    }).join("");
+    const lmiSvg=`<ellipse cx="150" cy="155" rx="70" ry="80" fill="${colors['body']||'#9B8CFF'}"/><circle cx="150" cy="75" r="55" fill="${colors['head']||'#9B8CFF'}"/><rect x="118" y="52" width="64" height="48" rx="22" fill="rgba(255,255,255,.9)"/><ellipse cx="136" cy="72" rx="7" ry="8" fill="#2B1A4A"/><ellipse cx="164" cy="72" rx="7" ry="8" fill="#2B1A4A"/><path d="M138 88 Q150 98 162 88" stroke="#2B1A4A" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="150" cy="135" r="8" fill="${colors['body']||'#9B8CFF'}" opacity=".6"/>`;
+    const palette=scene.palette.map(c=>`<button onclick="setPaintColor('${c}')" style="width:40px;height:40px;border-radius:50%;background:${c};border:${selColor===c?"4px solid #fff":"2px solid rgba(255,255,255,.3)"};cursor:pointer;box-shadow:${selColor===c?"0 0 0 3px rgba(0,0,0,.3)":"none"};transition:all .15s"></button>`).join("");
+    const filled=Object.keys(colors).length;
+    st.innerHTML=`${lumi(scene.mood,100)}${bbl(scene.bubble,false)}
+      <div class="instr">${scene.instr}</div>
+      <svg width="${W}" height="${H}" style="border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.3);overflow:visible;display:block">
+        ${zoneSvg}${lmiSvg}
+      </svg>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:rgba(255,255,255,.12);border-radius:20px;padding:14px">${palette}</div>
+      ${filled>=3?bigBtn("Tác phẩm hoàn chỉnh! ➡️","goNext()","y"):`<div style="color:rgba(255,255,255,.75);font-size:14px;font-weight:600">Tô thêm ${3-filled} vùng nữa nào!</div>`}`;
+  }
+
+  // ── ETHICS SORT (Ep10) ────────────────────────────────────
+  else if(scene.type==="ethics-sort"){
+    const sorted=G.placements||{};
+    const sel=G.sel;
+    const allDone=scene.cases.every(c=>sorted[c.id]!==undefined);
+    const correct=scene.cases.filter(c=>sorted[c.id]===c.good).length;
+    const cards=scene.cases.map(c=>{
+      const isDone=sorted[c.id]!==undefined;
+      const isGood=sorted[c.id]===true;
+      const isSel=sel===c.id;
+      const bg=isDone?(isGood?"rgba(0,184,148,.2)":"rgba(255,107,157,.2)"):"rgba(255,255,255,.1)";
+      const border=isDone?(isGood?"#00B894":"#FF6B9D"):isSel?"#FFD93D":"rgba(255,255,255,.25)";
+      const badge=isDone?(isGood?"✅":"❌"):"";
+      return `<button onclick="selectEthics('${c.id}')" style="background:${bg};border:3px solid ${border};border-radius:20px;padding:14px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px;transition:all .2s">
+        <div style="font-size:32px">${c.e}</div>
+        <div style="font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.3">${c.t}</div>
+        ${badge?`<div style="font-size:18px">${badge}</div>`:""}
+      </button>`;
+    }).join("");
+    const selCase=sel?scene.cases.find(c=>c.id===sel):null;
+    const buckets=selCase?`<div style="display:flex;gap:16px;justify-content:center">
+      <button onclick="sortEthics(true)" class="btn g" style="font-size:16px">✅ AI tốt</button>
+      <button onclick="sortEthics(false)" class="btn" style="font-size:16px;background:var(--pink);color:#fff">❌ AI xấu</button>
+    </div>`:"";
+    st.innerHTML=`${lumi(scene.mood,120)}${bbl(scene.bubble,dark)}
+      <div class="instr${dark?" dk":""}">${scene.instr}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:500px">${cards}</div>
+      ${selCase?`<div style="font-size:14px;font-weight:700;color:rgba(255,255,255,.9)">Đây là AI tốt hay AI xấu?</div>`:""}
+      ${buckets}
+      ${allDone?`<div class="narr" style="font-size:15px">🌟 ${correct}/6 đúng! ${correct>=5?"Bạn rất hiểu AI có trách nhiệm!":"Hãy nhớ — AI nên giúp ích con người!"}</div>`:""}
+      ${allDone?bigBtn("Xem Lumi biến đổi! ✨","goNext()","y"):""}`;
+  }
+
+  // ── SUPER ENDING (Ep10) ───────────────────────────────────
+  else if(scene.type==="super-ending"){
+    const ph=G.superPhase||0;
+    if(ph===0){
+      st.innerHTML=`${lumi("sparkle",180)}${bbl(scene.bubble,false)}
+        ${bigBtn("Lumi ơi, biến đổi đi! ✨","triggerTransform()","y")}`;
+    } else if(ph===1){
+      // flash + transformation
+      document.body.insertAdjacentHTML("beforeend","<div class='super-flash'></div>");
+      setTimeout(()=>{document.querySelector(".super-flash")?.remove();},900);
+      fireConfetti(60);
+      st.innerHTML=`<div style="text-align:center;animation:superLumi 1.5s ease-in-out infinite">
+        <div class="pop">${superLumiSVG(260)}</div>
+      </div>
+      <div class="narr" style="font-size:22px;font-weight:900;animation:pulse 1s ease-in-out infinite">✨ SUPER LUMI ĐÃ RA ĐỜI! ✨</div>
+      ${bbl(["WOW! Mình đã được NÂNG CẤP nhờ 10 bài học của bạn! 🌟","Bây giờ mình là Super Lumi — AI mạnh nhất hành tinh Techno!","Và tất cả là nhờ bạn đã dạy mình! 💕"],false)}
+      ${bigBtn("Tiễn Lumi về nhà! 🚀","gs({superPhase:2})","p")}`;
+    } else {
+      fireConfetti(80);
+      // Show all 10 badges
+      const badges=[
+        {m:"🏅",n:"Người bạn đầu tiên"},{m:"🌿",n:"Nhà phân loại"},
+        {m:"🔮",n:"Người kết nối"},{m:"💎",n:"Thám tử dữ liệu"},
+        {m:"👁️",n:"Đôi mắt AI"},{m:"🎵",n:"Thính tai AI"},
+        {m:"🎯",n:"Nhà tiên tri nhỏ"},{m:"🤖",n:"Chỉ huy robot"},
+        {m:"🎨",n:"Nghệ sĩ AI"},{m:"🌟",n:"Người bạn của AI"},
+      ];
+      const badgeHtml=badges.map((b,i)=>`<div style="text-align:center"><div style="font-size:28px;animation:shimmer ${1+i*.1}s ease-in-out infinite">${b.m}</div><div style="font-size:9px;color:#fff;font-weight:700;max-width:60px">${b.n}</div></div>`).join("");
+      st.innerHTML=`<div style="animation:float 1.5s ease-in-out infinite;font-size:72px;filter:drop-shadow(0 8px 24px rgba(255,215,0,.5))">🚀</div>
+        <div class="narr" style="font-size:24px;font-weight:900">Super Lumi đã về hành tinh Techno!</div>
+        <div class="reward-card" style="max-width:500px">
+          <p style="font-size:13px;font-weight:900;color:var(--purple);text-transform:uppercase;letter-spacing:.1em">${scene.rewardLine}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${badgeHtml}</div>
+          <p style="font-size:14px;color:#888;text-align:center">10 huy hiệu đã được mở khóa hoàn toàn! 🎉</p>
+          <p style="font-size:16px;font-weight:800;color:var(--purple);text-align:center">Bạn đã hoàn thành AI ADVENTURE Mùa 1!</p>
+        </div>
+        ${bigBtn("Chơi lại từ đầu 🔄","backToSelect()","w")}`;
+    }
+  }
+}
+
+
+// ════════════════════════════════════════
+// ACTIONS
+// ════════════════════════════════════════
+function startEp(num){
+  if(!EPISODES[num]){
+    alert(`Tập ${num} đang được xây dựng! 🚧\nSẽ sớm ra mắt!`);
+    return;
+  }
+  document.getElementById("sel").style.display="none";
+  G={ep:EPISODES[num],si:0,xp:0,placements:{},sel:null,shakeZone:null,
+     quizSel:null,quizDone:false,mlTaught:0,mlDone:false,
+     nnConns:[],nnSel:null,grandPhase:0,gateOpen:false,superPhase:0,
+     applySel:null,applyDone:false,aiGuess:null,aiRevealed:false,
+     recallBuilt:[],recallShake:null};
+  buildBg(num);
+  render();
+}
+
+function backToSelect(){
+  document.getElementById("sel").style.display="flex";
+  document.getElementById("game").className="";
+  document.getElementById("bg-decos").innerHTML="";
+  buildSelector();
+}
+
+function goNext(xpGained){
+  if(xpGained){G.xp+=xpGained;showStars();}
+  G.si=Math.min(G.si+1,G.ep.scenes.length-1);
+  const scene=G.ep.scenes[G.si];
+  if(scene.type==="grand-ending-ep3") G.gateOpen=true;
+  if(scene.type==="ending"||scene.type==="grand-ending-ep3"||scene.type==="super-ending"){
+    const epNum=+Object.keys(EPISODES).find(k=>EPISODES[k]===G.ep);
+    collectCrystal(epNum);
+  }
+  // reset per-scene state
+  G.sel=null;G.shakeZone=null;G.quizSel=null;G.quizDone=false;
+  G.mlTaught=0;G.mlDone=false;G.nnConns=[];G.nnSel=null;
+  G.prefRound=0;G.prefPicks=[];G.prefPredicted=null;
+  G.robotMoves=[];G.robotPos=null;G.robotRunning=false;
+  G.pixelGrid=null;G.pixelGuess=null;G.pixelChosen=null;
+  G.nnLit=[];G.nnRecognized=false;
+  G.paintColors={};G.paintColor='#FF6B9D';
+  G.superPhase=0;
+  G.applySel=null;G.applyDone=false;G.aiGuess=null;G.aiRevealed=false;
+  G.recallBuilt=[];G.recallShake=null;
+  render();
+}
+
+function pickItem(id){gs({sel:G.sel===id?null:id});}
+
+function dropZone(gid){
+  if(!G.sel) return;
+  const scene=G.ep.scenes[G.si];
+  const item=scene.items.find(i=>i.id===G.sel);
+  if(item.kind===gid){
+    gs({placements:{...G.placements,[item.id]:gid},sel:null});
+  } else {
+    const shz=gid;
+    gs({shakeZone:shz});
+    setTimeout(()=>gs({shakeZone:null}),450);
+  }
+}
+
+function teachNext(){
+  const scene=G.ep.scenes[G.si];
+  const next=G.mlTaught+1;
+  const done=next>=scene.items.length;
+  gs({mlTaught:next,mlDone:done});
+}
+
+function pickQuiz(id){gs({quizSel:id,quizDone:false});}
+function submitQuiz(){if(G.quizSel)gs({quizDone:true});}
+function collectXP(){
+  const scene=G.ep.scenes[G.si];
+  goNext(scene.xp||10);
+}
+
+// ════ APPLY — THỬ THÁCH MỚI ════
+function pickApply(id){gs({applySel:id,applyDone:false});}
+function submitApply(){if(G.applySel)gs({applyDone:true});}
+function collectApplyXP(){
+  const scene=G.ep.scenes[G.si];
+  goNext(scene.xp||10);
+}
+
+// ════ AI CÓ THỂ SAI ════
+function pickAiGuess(val){gs({aiGuess:val,aiRevealed:true});}
+
+// ════ RECALL — NÓI CHO LUMI NGHE ════
+function tapRecallChip(idx){
+  const scene=G.ep.scenes[G.si];
+  const expect=G.recallBuilt.length;
+  if(scene.chips[idx].idx===expect){
+    gs({recallBuilt:[...G.recallBuilt,idx]});
+  } else {
+    gs({recallShake:idx});
+    setTimeout(()=>gs({recallShake:null}),400);
+  }
+}
+
+// ════ EP3 NEURAL — light-up clues ════
+function nnLitClue(id){
+  const lit=[...(G.nnLit||[])];
+  if(!lit.includes(id)) lit.push(id);
+  gs({nnLit:lit,nnRecognized:false});
+}
+function nnRecognize(){
+  gs({nnRecognized:true});
+}
+
+function nnClick(key){
+  const LIDS=["input","hidden","output"];
+  if(!G.nnSel){gs({nnSel:key});return;}
+  if(G.nnSel===key){gs({nnSel:null});return;}
+  const fromL=LIDS.indexOf(G.nnSel.split("-")[0]);
+  const toL=LIDS.indexOf(key.split("-")[0]);
+  if(Math.abs(fromL-toL)!==1){gs({nnSel:null});return;}
+  const [from,to]=fromL<toL?[G.nnSel,key]:[key,G.nnSel];
+  if(G.nnConns.find(c=>c.from===from&&c.to===to)){gs({nnSel:null});return;}
+  const next=[...G.nnConns,{from,to}];
+  gs({nnConns:next,nnSel:null});
+}
+
+
+// ════════════════════════════════════════
+// EPISODES 4-10 DATA
+// ════════════════════════════════════════
+
+EPISODES[4] = { badge:{name:"Thám tử dữ liệu",desc:"Đã thu thập đủ dữ liệu cho AI trong kho báu!",medal:"💎"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"curious",bubble:["Lumi dẫn bé đến một hang động lấp lánh trên hành tinh Techno! 💎","Kho báu ở đây không phải vàng bạc — mà là DỮ LIỆU — thứ quan trọng nhất với AI!"],cta:"Vào kho báu thôi! ✨"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Dữ liệu là ảnh, âm thanh, chữ viết, con số... tất cả thứ AI học từ đó! 📊","Không có dữ liệu → AI không thể học gì cả! Giống như học mà không có sách vậy! 📚","Càng nhiều dữ liệu tốt → AI càng thông minh hơn! 🧠"],cta:"Hiểu rồi! Thu thập thôi! 💎"},
+    {type:"collect",id:"s3",mood:"happy",bubble:["Hãy giúp mình thu thập đủ dữ liệu để dạy AI nhận ra con mèo nhé! 🐱"],instr:"👆 Chạm vào những thứ có thể giúp AI học về MÈO!",items:[
+      {id:"i1",emoji:"🐱",label:"Ảnh mèo",good:true},{id:"i2",emoji:"🐾",label:"Dấu chân mèo",good:true},
+      {id:"i3",emoji:"😺",label:"Mặt mèo",good:true},{id:"i4",emoji:"🎵",label:"Tiếng nhạc",good:false},
+      {id:"i5",emoji:"🍕",label:"Bánh pizza",good:false},{id:"i6",emoji:"🐈",label:"Mèo đang ngủ",good:true},
+      {id:"i7",emoji:"🌧️",label:"Mưa rơi",good:false},{id:"i8",emoji:"😸",label:"Mèo vui",good:true},
+    ],need:5,ok:"🎉 Tuyệt! AI đã có đủ dữ liệu để học về mèo rồi!",oops:"💡 Cái đó không phải về mèo nhé! Thử lại!"},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Lumi có 2 hộp dữ liệu để dạy AI nhận ra mèo!","Hộp A: 🐱🐱🐱🐱🐱 (toàn một kiểu mèo)","Hộp B: 🐱🐈😺🐈‍⬛🐱 (nhiều loại mèo khác nhau)"],q:"Nếu muốn AI nhận ra được NHIỀU loại mèo khác nhau, hộp nào tốt hơn?",opts:[{id:"a",t:"📦 Hộp B — vì có nhiều loại mèo khác nhau",ok:true},{id:"b",t:"📦 Hộp A — vì cũng có 5 ảnh"}],xp:10,ok:"🌟 Chính xác! Dữ liệu tốt không chỉ cần NHIỀU mà còn cần ĐA DẠNG!",bad:"💡 Gợi ý: Muốn AI nhận ra nhiều loại mèo, nó cần thấy nhiều loại mèo KHÁC NHAU!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Lumi chỉ cho AI học từ Hộp A (toàn mèo cam) rồi đưa nó xem một chú mèo đen! 🐈‍⬛"],guessLabel:"🤖 AI đoán: \"Màu đen... chắc không phải mèo đâu!\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI đoán sai! Đây vẫn là một chú mèo, chỉ khác màu lông — nhưng vì AI chỉ học từ mèo cam nên nó không nhận ra.",lesson:"Dữ liệu không đa dạng khiến AI dễ đoán sai!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["Dữ","liệu","là","thứ","AI","dùng","để","học"],chips:[{word:"để",idx:6},{word:"Dữ",idx:0},{word:"AI",idx:4},{word:"thứ",idx:3},{word:"liệu",idx:1},{word:"học",idx:7},{word:"là",idx:2},{word:"dùng",idx:5}],successLine:"🌟 Chính xác! Dữ liệu chính là thức ăn của AI!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi quan trọng đây! Bạn có biết không? 🎯"],q:"Tại sao AI cần nhiều dữ liệu?",opts:[{id:"a",t:"📊 Để học và nhận ra các quy luật",ok:true},{id:"b",t:"💾 Để máy tính không bị buồn"},{id:"c",t:"🎮 Để chơi game tốt hơn"}],xp:10,ok:"🌟 Chính xác! Dữ liệu là THỨC ĂN của AI — không có dữ liệu AI không thể học!",bad:"💡 Gợi ý: AI học từ dữ liệu giống như chúng ta học từ sách và kinh nghiệm!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình nhớ thêm rồi! Kho dữ liệu khổng lồ của hành tinh Techno! 💎✨","AI của hành tinh mình được nuôi bằng hàng tỷ tỷ dữ liệu mỗi ngày!"],rewardLine:"Huy hiệu mới đã mở khóa! ✨",memory:"💎 Kho dữ liệu vũ trụ"},
+  ]};
+
+EPISODES[5] = { badge:{name:"Đôi mắt AI",desc:"Đã giúp AI học cách nhìn và nhận ra mọi thứ!",medal:"👁️"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"curious",bubble:["Lumi đưa bé đến đài quan sát vũ trụ! 🔭 Có một camera khổng lồ đang nhìn xuống Trái Đất!","Lumi: Đây là mắt của AI — Computer Vision! AI có thể nhìn và hiểu hình ảnh như mắt người!"],cta:"Khám phá đôi mắt AI! 👁️"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Computer Vision — Thị giác máy tính! AI nhìn ảnh và hiểu đó là gì! 🖼️","Ứng dụng thực tế: nhận diện khuôn mặt 😊, đọc biển số xe 🚗, phát hiện bệnh từ ảnh X-quang! 🏥","Camera điện thoại của bạn dùng AI để nhận diện khuôn mặt khi chụp ảnh đấy! 📷"],cta:"Tuyệt quá! Thử thị giác AI! 👁️"},
+    {type:"pixel-draw",id:"s3",mood:"happy",
+      bubble:["Lumi đã dạy AI nhận ra 3 hình! Bây giờ bé vẽ thử 1 trong 3 hình đó, xem AI có nhận ra không nhé! 🎨"],
+      instr:"👆 Chọn hình muốn vẽ, rồi chạm vào ô để tô màu!",
+      teachShapes:[
+        {id:"circle", emoji:"⭕", label:"Hình tròn",  color:"#FF6B9D",
+         pixels:[1,2,3, 6,9, 11,14, 16,19, 21,22,23]},
+        {id:"triangle", emoji:"🔺", label:"Tam giác",   color:"#FFD93D",
+         pixels:[2, 6,7,8, 11,12,13,14, 16,17,18,19,20]},
+        {id:"star", emoji:"⭐", label:"Ngôi sao",    color:"#6C5CE7",
+         pixels:[2, 6,7,8, 11,12,13, 7,12,17, 16,17,18, 21,22,23]},
+      ],
+      gridSize:5},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Camera của Lumi đang ở siêu thị, nhìn thấy: 🍎 🐶 🚗"],q:"Camera muốn tìm CON VẬT trong 3 thứ này. AI nên chọn gì?",opts:[{id:"a",t:"🐶 Con chó",ok:true},{id:"b",t:"🍎 Quả táo"},{id:"c",t:"🚗 Chiếc xe"}],xp:10,ok:"🎉 Chính xác! Computer Vision giúp AI nhìn và chọn đúng thứ cần tìm trong hình!",bad:"💡 Gợi ý: Hãy nghĩ xem trong 3 thứ đó, cái nào là CON VẬT!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Lần này camera chụp một tấm ảnh hơi mờ, trong sương mù! 🌫️🐱"],guessLabel:"🤖 AI đoán: \"Hình mờ quá... chắc là con chó?\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI đoán sai! Đây thực ra là một chú mèo, nhưng vì ảnh quá mờ nên AI nhìn nhầm.",lesson:"Ảnh không rõ ràng khiến AI dễ nhìn nhầm!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","có","thể","nhìn","và","phân","tích","hình","ảnh"],chips:[{word:"phân",idx:5},{word:"AI",idx:0},{word:"hình",idx:7},{word:"có",idx:1},{word:"ảnh",idx:8},{word:"thể",idx:2},{word:"tích",idx:6},{word:"nhìn",idx:3},{word:"và",idx:4}],successLine:"🌟 Chính xác! Đó chính là Computer Vision!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Bạn đã hiểu Computer Vision chưa? Thử nhé! 🎯"],q:"Computer Vision giúp AI làm gì?",opts:[{id:"a",t:"👁️ Nhìn và hiểu hình ảnh",ok:true},{id:"b",t:"🎵 Nghe và hiểu âm thanh"},{id:"c",t:"📝 Đọc và hiểu văn bản"}],xp:10,ok:"🎉 Đúng rồi! Computer Vision giúp AI thấy và hiểu thế giới qua hình ảnh!",bad:"💡 Gợi ý: 'Vision' nghĩa là TẦM NHÌN — AI dùng camera như đôi mắt!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Lumi nhớ thêm! Trên hành tinh Techno có hàng nghìn camera AI giám sát toàn vũ trụ! 🔭✨","Chúng giúp phát hiện thiên thạch nguy hiểm từ rất xa!"],rewardLine:"Huy hiệu mới đã mở khóa! 👁️",memory:"🔭 Đài quan sát vũ trụ"},
+  ]};
+
+EPISODES[6] = { badge:{name:"Thính tai AI",desc:"Đã khám phá cách AI nghe và hiểu giọng nói!",medal:"🎵"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"surprised",bubble:["Lumi đưa bé vào Phòng Âm Nhạc Vũ Trụ! 🎵 Những làn sóng âm thanh bay nhảy khắp nơi!","Lumi: Này! AI có thể NGHE và HIỂU giọng nói của chúng ta đấy!"],cta:"Nghe thử đi! 🎵"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Voice Recognition — Nhận diện giọng nói! Khi bạn nói 'Ơi Siri' hay 'OK Google', AI đang nghe đấy! 🎤","AI biến giọng nói → sóng âm → chữ viết → hiểu ý nghĩa! Chỉ trong 0.1 giây! ⚡","AI học nhận ra hàng nghìn giọng nói khác nhau từ dữ liệu âm thanh khổng lồ! 🌍"],cta:"Thú vị quá! Chơi thôi! 🎤"},
+    {type:"match",id:"s3",mood:"happy",bubble:["Hãy giúp AI kết nối đúng âm thanh với hình ảnh nhé! 🎵"],instr:"👆 Chạm một âm thanh rồi chạm hình ảnh tương ứng!",pairs:[
+      {id:"p1",sound:"🐶 Gâu gâu!",img:"🐕",label:"Chó"},
+      {id:"p2",sound:"🌧️ Lộp độp!",img:"☁️",label:"Mưa"},
+      {id:"p3",sound:"🚗 Bíp bíp!",img:"🚕",label:"Xe hơi"},
+      {id:"p4",sound:"🎺 Tùng tùng!",img:"🥁",label:"Trống"},
+    ]},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Lumi bật một đoạn âm thanh mới mà AI chưa từng nghe: 🔊 \"Ụt ịt!\""],q:"Nếu AI chưa từng nghe âm thanh này bao giờ, AI có chắc chắn nhận ra ngay là con gì không?",opts:[{id:"a",t:"🤔 Không chắc — vì AI chưa có ví dụ âm thanh này",ok:true},{id:"b",t:"✅ Chắc chắn, AI luôn biết hết mọi âm thanh"}],xp:10,ok:"🌟 Chính xác! AI chỉ nhận ra tốt những âm thanh nó ĐÃ được nghe nhiều lần!",bad:"💡 Gợi ý: Âm thanh mới lạ thì AI cần được NGHE THỬ nhiều lần trước đã!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Lumi bật một đoạn âm thanh nhiễu, không rõ tiếng gì cả! 🔊📻"],guessLabel:"🤖 AI đoán: \"Nghe hơi giống... tiếng con bò?\"",q:"Con nghĩ AI đoán đúng không?",revealText:"AI không chắc — vì âm thanh quá nhiễu để nghe rõ! Có thể AI đã đoán sai.",lesson:"Khi âm thanh không rõ ràng, AI cũng khó đoán đúng, giống như chúng ta vậy!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","có","thể","nhận","biết","giọng","nói","và","âm","thanh"],chips:[{word:"giọng",idx:5},{word:"AI",idx:0},{word:"âm",idx:8},{word:"biết",idx:4},{word:"thanh",idx:9},{word:"có",idx:1},{word:"và",idx:7},{word:"nhận",idx:3},{word:"nói",idx:6},{word:"thể",idx:2}],successLine:"🌟 Chính xác! Đó chính là Voice Recognition!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi về giọng nói đây! 🎤"],q:"Khi bạn nói chuyện với AI, AI làm gì đầu tiên?",opts:[{id:"a",t:"🔊 Biến giọng nói thành dữ liệu để hiểu",ok:true},{id:"b",t:"🧠 Tự suy nghĩ như con người"},{id:"c",t:"📞 Gọi điện cho con người khác"}],xp:10,ok:"🌟 Chính xác! AI chuyển giọng nói → sóng âm → dữ liệu số → hiểu ý nghĩa!",bad:"💡 Gợi ý: AI phải chuyển đổi giọng nói thành dạng số trước khi hiểu được!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình nhớ thêm! Trên Techno có AI phiên dịch 1000 ngôn ngữ khác nhau! 🌍✨","Kể cả ngôn ngữ của người ngoài hành tinh!"],rewardLine:"Huy hiệu mới đã mở khóa! 🎵",memory:"🎵 Phòng âm nhạc vũ trụ"},
+  ]};
+
+EPISODES[7] = { badge:{name:"Nhà tiên tri nhỏ",desc:"Đã hiểu cách AI đoán được sở thích của chúng ta!",medal:"🎯"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"curious",bubble:["Lumi và bé ghé thăm Cửa hàng ma thuật trên hành tinh! 🏪✨","Lumi: Cửa hàng này biết CHÍNH XÁC bạn muốn gì trước khi bạn nói!"],cta:"Ồ thật không?! 🤩"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Đó là Recommendation AI — AI Gợi ý! 🎯","YouTube biết video bạn thích, Spotify biết nhạc bạn muốn nghe... vì AI đã học từ SỞ THÍCH của bạn!","AI nhìn những gì bạn xem, thích, click → đoán bạn sẽ thích gì tiếp theo! 📊"],cta:"Hay vậy! Thử bây giờ! 🎯"},
+    {type:"preference",id:"s3",mood:"happy",bubble:["Hãy chọn đồ yêu thích, rồi xem AI đoán có đúng không nhé! 🎯"],instr:"👆 Chọn thứ bạn thích nhất trong mỗi nhóm!",rounds:[
+      {q:"Trái cây yêu thích?",opts:[{id:"a",v:"ngọt",e:"🍓",l:"Dâu"},{id:"b",v:"chua",e:"🍋",l:"Chanh"},{id:"c",v:"ngọt",e:"🍌",l:"Chuối"},{id:"d",v:"chua",e:"🍊",l:"Cam"}]},
+      {q:"Màu sắc yêu thích?",opts:[{id:"a",v:"sáng",e:"⭐",l:"Vàng"},{id:"b",v:"tối",e:"💜",l:"Tím"},{id:"c",v:"sáng",e:"🩷",l:"Hồng"},{id:"d",v:"tối",e:"💙",l:"Xanh"}]},
+      {q:"Con vật yêu thích?",opts:[{id:"a",v:"nhỏ",e:"🐰",l:"Thỏ"},{id:"b",v:"lớn",e:"🦁",l:"Sư tử"},{id:"c",v:"nhỏ",e:"🐹",l:"Hamster"},{id:"d",v:"lớn",e:"🐘",l:"Voi"}]},
+    ],predictions:{
+      "ngọt+sáng+nhỏ":{e:"🧁",l:"Bánh cupcake"},
+      "ngọt+sáng+lớn":{e:"🌻",l:"Hoa hướng dương"},
+      "ngọt+tối+nhỏ":{e:"🍫",l:"Sô cô la"},
+      "ngọt+tối+lớn":{e:"🎸",l:"Guitar"},
+      "chua+sáng+nhỏ":{e:"🎡",l:"Vòng quay"},
+      "chua+sáng+lớn":{e:"⚽",l:"Bóng đá"},
+      "chua+tối+nhỏ":{e:"🪄",l:"Gậy ma thuật"},
+      "chua+tối+lớn":{e:"🌊",l:"Sóng biển"},
+    }},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Bé thích: ⚽ bóng đá, 🚲 xe đạp, 🏃 chạy bộ.","AI gợi ý cho bé: 🏀 bóng rổ!"],q:"AI có chắc chắn 100% là bé sẽ thích bóng rổ không?",opts:[{id:"a",t:"🤔 Không chắc — AI chỉ ĐOÁN dựa trên sở thích cũ",ok:true},{id:"b",t:"✅ Chắc chắn đúng vì AI luôn biết hết"}],xp:10,ok:"🌟 Chính xác! AI Gợi ý chỉ ĐOÁN — không phải lúc nào cũng đúng!",bad:"💡 Gợi ý: AI Gợi ý ≠ AI biết chắc — nó chỉ đoán dựa trên những gì bạn từng thích!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Bé thử bóng rổ theo gợi ý của AI... nhưng bé lại không thích chơi! 😅"],guessLabel:"🤖 AI đã đoán: \"Bé chắc chắn sẽ thích bóng rổ!\"",q:"Lần này AI đoán đúng hay sai?",revealText:"AI đoán sai rồi! Dù bé thích nhiều môn thể thao, không có nghĩa bé thích TẤT CẢ các môn.",lesson:"AI gợi ý ≠ AI biết chắc bạn muốn gì — nó có thể đoán sai!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","có","thể","đoán","điều","mình","thích"],chips:[{word:"đoán",idx:3},{word:"AI",idx:0},{word:"mình",idx:5},{word:"có",idx:1},{word:"thích",idx:6},{word:"thể",idx:2},{word:"điều",idx:4}],successLine:"🌟 Chính xác! Đó chính là Recommendation AI!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi về AI gợi ý đây! 📱"],q:"Tại sao YouTube biết video nào bạn thích?",opts:[{id:"a",t:"📊 AI học từ lịch sử xem của bạn",ok:true},{id:"b",t:"🔮 YouTube có phép thuật đặc biệt"},{id:"c",t:"👤 Có người theo dõi và chọn cho bạn"}],xp:10,ok:"🎉 Đúng rồi! AI phân tích lịch sử của bạn → học sở thích → gợi ý phù hợp!",bad:"💡 Gợi ý: AI nhìn vào những gì bạn ĐÃ làm để đoán những gì bạn MUỐN!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình nhớ thêm! Trên Techno có AI gợi ý bạn bè cho toàn dân hành tinh! 🎯✨","Và bạn bè kết nối qua AI đều trở nên rất thân thiết!"],rewardLine:"Huy hiệu mới đã mở khóa! 🎯",memory:"🏪 Cửa hàng ma thuật"},
+  ]};
+
+EPISODES[8] = { badge:{name:"Chỉ huy robot",desc:"Đã lập trình robot hoàn thành nhiệm vụ thành công!",medal:"🤖"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"surprised",bubble:["Lumi dẫn bé vào Nhà máy Robot khổng lồ! 🏭 Hàng nghìn robot đang làm việc!","Lumi: Những robot này đều có AI bên trong! AI giúp chúng biết phải làm gì!"],cta:"Gặp robot thôi! 🤖"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["AI + Robot = Sức mạnh siêu việt! 🦾","AI nghĩ → Robot làm! AI nói 'tiến về phía trước 3 bước, rẽ phải' → Robot làm chính xác!","Robot AI đang dùng ở khắp nơi: bệnh viện 🏥, nhà máy 🏭, vũ trụ 🚀, đáy biển 🌊!"],cta:"Mình muốn lập trình robot! ⚡"},
+    {type:"robot-prog",id:"s3",mood:"happy",bubble:["Hãy lập trình robot đến được ⭐ bằng cách bấm các mũi tên nhé! 🤖"],instr:"👆 Bấm mũi tên để thêm lệnh, rồi bấm CHẠY!",
+      grid:4, start:[0,3], goal:[3,0],
+      maxMoves:6},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Robot của Lumi đang đi ➡️➡️ về phía ngôi sao...","Nhưng phía trước bỗng xuất hiện một tảng đá 🪨!"],q:"Robot có AI nên làm gì khi gặp vật cản bất ngờ?",opts:[{id:"a",t:"🧭 Nhận ra vật cản và đổi hướng đi vòng qua",ok:true},{id:"b",t:"🚫 Cứ đi thẳng như lệnh ban đầu"}],xp:10,ok:"🌟 Chính xác! AI giúp robot NHẬN BIẾT môi trường xung quanh rồi mới quyết định!",bad:"💡 Gợi ý: Một robot có AI phải biết NHẬN RA vật cản mới, không phải cứ đi lệnh cũ!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Robot né được tảng đá... nhưng lại đi lố mất đường đến ngôi sao! ⭐➡️❌"],guessLabel:"🤖 Robot nói: \"Mình nghĩ đường này sẽ đến đích...\"",q:"Lần đầu tiên robot có luôn đi đúng đường ngay không?",revealText:"Không đúng hẳn! Robot cần thử và điều chỉnh lại — không phải lúc nào máy AI cũng đúng ngay từ lần đầu.",lesson:"AI/robot đôi khi cần thử lại nhiều lần mới tìm ra cách đúng!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","giúp","robot","nhận","biết","và","hành","động"],chips:[{word:"nhận",idx:3},{word:"AI",idx:0},{word:"và",idx:5},{word:"giúp",idx:1},{word:"động",idx:7},{word:"robot",idx:2},{word:"hành",idx:6},{word:"biết",idx:4}],successLine:"🌟 Chính xác! Đó chính là AI + Robotics!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi về Robot + AI! 🤖"],q:"AI giúp robot làm gì mà robot thường không làm được?",opts:[{id:"a",t:"🧠 Tự quyết định và thích nghi với tình huống mới",ok:true},{id:"b",t:"⚡ Chạy nhanh hơn"},{id:"c",t:"🔋 Dùng ít pin hơn"}],xp:10,ok:"🤖 Tuyệt vời! AI giúp robot TỰ QUYẾT ĐỊNH — không cần người chỉ từng bước!",bad:"💡 Gợi ý: Điểm đặc biệt của AI là có thể TỰ SUY NGHĨ và thích nghi!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình nhớ lại! Trên Techno có đội robot AI bảo vệ hành tinh! 🤖✨","Chính những robot đó đã tìm thấy mình và đưa mình đến Trái Đất này!"],rewardLine:"Huy hiệu mới đã mở khóa! 🤖",memory:"🏭 Nhà máy robot Techno"},
+  ]};
+
+EPISODES[9] = { badge:{name:"Nghệ sĩ AI",desc:"Đã cùng AI tạo ra tác phẩm nghệ thuật đầu tiên!",medal:"🎨"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"happy",bubble:["Lumi đưa bé đến Xưởng sáng tạo rực rỡ nhất vũ trụ! 🎨🌈","Lumi: AI không chỉ học và suy nghĩ — AI còn có thể SÁNG TẠO nghệ thuật, âm nhạc, thơ ca!"],cta:"AI vẽ tranh thật sao?! 🖼️"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["Generative AI — AI Sáng tạo! 🎨 AI học từ hàng triệu tác phẩm rồi tự tạo ra thứ mới!","ChatGPT viết văn, DALL-E vẽ tranh, AI nhạc sĩ sáng tác nhạc... Tất cả đều học từ con người! 📚","AI sáng tạo không thay thế nghệ sĩ — nó là công cụ giúp nghệ sĩ sáng tạo nhanh hơn! 🤝"],cta:"Cùng AI vẽ tranh thôi! 🖌️"},
+    {type:"color-paint",id:"s3",mood:"happy",bubble:["Cùng AI tô màu bức tranh Lumi nhé! 🎨"],instr:"🎨 Chọn màu rồi chạm vào từng phần để tô!",
+      zones:[
+        {id:"body",label:"Thân",path:"ellipse",cx:150,cy:160,rx:70,ry:80,def:"#9B8CFF"},
+        {id:"head",label:"Đầu",path:"circle",cx:150,cy:80,r:55,def:"#9B8CFF"},
+        {id:"sky",label:"Bầu trời",path:"rect",x:0,y:0,w:300,h:130,def:"#74b9ff",z:-1},
+        {id:"ground",label:"Mặt đất",path:"rect",x:0,y:230,w:300,h:70,def:"#55efc4",z:-1},
+        {id:"sun",label:"Mặt trời",path:"circle",cx:260,cy:40,r:28,def:"#FFD93D"},
+        {id:"star1",label:"Sao",path:"text",x:40,y:50,def:"#FFD93D"},
+        {id:"star2",label:"Sao",path:"text",x:240,y:200,def:"#FF6B9D"},
+      ],
+      palette:["#FF6B9D","#FFD93D","#00CEC9","#6C5CE7","#00B894","#FF7043","#74b9ff","#ffffff"]},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Lumi muốn có một bức tranh mới!","Bé chọn: 🌳 Cây, ☀️ Mặt trời, 🏠 Ngôi nhà, 🐱 Con mèo — AI vẽ thành một bức tranh!"],q:"Ai là người quyết định bức tranh sẽ có những gì?",opts:[{id:"a",t:"👦 Con người chọn ý tưởng, AI giúp vẽ ra",ok:true},{id:"b",t:"🤖 AI tự nghĩ ra mọi thứ, không cần ai chọn"}],xp:10,ok:"🌟 Chính xác! Con người đưa ý tưởng — AI giúp biến ý tưởng thành hình ảnh!",bad:"💡 Gợi ý: Chính bé là người CHỌN cây, mặt trời, nhà, mèo — AI chỉ giúp vẽ ra thôi!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Bé yêu cầu AI: \"Vẽ giúp mình một con mèo biết bay!\" 🐱✨"],guessLabel:"🤖 AI vẽ ra một con mèo với đôi cánh... nhưng hình hơi kỳ lạ, tỉ lệ không chuẩn!",q:"Bức tranh AI vẽ có hoàn hảo như bé tưởng tượng không?",revealText:"Chưa hẳn! Vì đây là ý tưởng mới lạ (mèo biết bay), AI phải tự ghép những gì đã học lại — nên kết quả đôi khi chưa hoàn hảo.",lesson:"AI sáng tạo dựa trên những gì đã học — kết quả đôi khi chưa như ý!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Nói lại cho Lumi nghe điều quan trọng nhất tập này nào! 🗣️"],words:["AI","giúp","con","người","tạo","ra","nội","dung","mới"],chips:[{word:"tạo",idx:4},{word:"AI",idx:0},{word:"nội",idx:6},{word:"con",idx:2},{word:"mới",idx:8},{word:"giúp",idx:1},{word:"dung",idx:7},{word:"người",idx:3},{word:"ra",idx:5}],successLine:"🌟 Chính xác! Đó chính là Generative AI!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi về AI sáng tạo! 🎨"],q:"Generative AI học cách sáng tạo từ đâu?",opts:[{id:"a",t:"📚 Học từ hàng triệu tác phẩm của con người",ok:true},{id:"b",t:"✨ Tự nghĩ ra từ không có gì"},{id:"c",t:"🎲 Tạo ngẫu nhiên không có quy luật"}],xp:10,ok:"🎨 Chính xác! AI học từ tác phẩm con người rồi kết hợp sáng tạo theo cách mới!",bad:"💡 Gợi ý: AI không có ý tưởng từ không có gì — nó học từ tác phẩm của con người!"},
+    {type:"ending",id:"s5",mood:"sparkle",bubble:["Mình nhớ gần hết rồi! Trên Techno có AI nghệ sĩ vẽ lịch sử hành tinh mỗi ngày! 🎨✨","Và bức tranh đẹp nhất chính là những ký ức mình đang lấy lại với bạn!"],rewardLine:"Huy hiệu mới đã mở khóa! 🎨",memory:"🎨 Xưởng sáng tạo vũ trụ"},
+  ]};
+
+EPISODES[10] = { badge:{name:"Người bạn của AI",desc:"Đã hoàn thành AI Adventure và hứa sẽ dùng AI có trách nhiệm!",medal:"🌟"},
+  scenes:[
+    {type:"dialogue",id:"s1",mood:"sparkle",bubble:["Lumi và bé đã đến được đây! Bước cuối cùng của hành trình! 🌟","Bạn đã học được: AI là gì, Machine Learning, Neural Network, Dữ liệu, Mắt AI, Tai AI, AI gợi ý, Robot AI, AI sáng tạo! WOW! 🎉"],cta:"Còn bài học cuối nữa! 👂"},
+    {type:"dialogue",id:"s2",mood:"explaining",bubble:["AI có thể làm điều tốt: chữa bệnh 🏥, bảo vệ môi trường 🌿, kết nối con người 🤝...","Nhưng AI cũng có thể bị dùng sai: tạo tin giả 📰, xâm phạm quyền riêng tư 🔒...","Chúng ta — những người học AI — có trách nhiệm dùng AI để làm điều TỐT! 💪"],cta:"Mình sẽ dùng AI tốt! 🌟"},
+    {type:"ethics-sort",id:"s3",mood:"hopeful",bubble:["Hãy phân loại — đây là AI tốt hay AI xấu? 🤔"],instr:"👆 Chọn từng tình huống và phân loại!",cases:[
+      {id:"c1",e:"👨‍⚕️",t:"AI giúp bác sĩ phát hiện bệnh sớm",good:true},
+      {id:"c2",e:"📰",t:"AI tạo tin tức giả để lừa người",good:false},
+      {id:"c3",e:"🌊",t:"AI dự báo lũ lụt cứu người",good:true},
+      {id:"c4",e:"🔒",t:"AI đánh cắp mật khẩu người dùng",good:false},
+      {id:"c5",e:"📚",t:"AI dạy học cho trẻ em vùng xa",good:true},
+      {id:"c6",e:"🎮",t:"AI gian lận trong thi cử",good:false},
+    ]},
+    {type:"apply",id:"s3b",mood:"hopeful",bubble:["Một AI nói với bé: \"Đừng nói với bố mẹ về cuộc trò chuyện này nhé!\" 🤫"],q:"Bé nên làm gì khi nghe AI nói vậy?",opts:[{id:"a",t:"🙋 Nói ngay với bố mẹ hoặc người lớn con tin tưởng",ok:true},{id:"b",t:"🤐 Giữ bí mật vì AI đã dặn vậy"}],xp:10,ok:"🌟 Chính xác! Khi AI nói điều lạ hoặc yêu cầu giữ bí mật, con LUÔN cần hỏi người lớn!",bad:"💡 Gợi ý: Không có AI nào có quyền yêu cầu con giữ bí mật với bố mẹ cả!"},
+    {type:"aiwrong",id:"s3c",mood:"surprised",bubble:["Một AI làm hết toàn bộ bài tập giúp bé, bé chỉ việc nộp bài! 📝✅"],guessLabel:"🤖 AI nói: \"Xong rồi! Bé nộp bài này, chắc chắn được điểm cao!\"",q:"Đây có phải là cách dùng AI thật sự tốt cho bé không?",revealText:"Chưa hẳn! Vì AI làm THAY hoàn toàn, bé không học được gì cả — dù điểm cao nhưng kiến thức thì không có.",lesson:"AI nên giúp mình HỌC, chứ không phải làm THAY toàn bộ!"},
+    {type:"recall",id:"s3d",mood:"hopeful",bubble:["Đây là điều quan trọng nhất trong cả 10 tập — nói cho Lumi nghe nào! 🗣️"],words:["Con","người","phải","dùng","AI","một","cách","có","trách","nhiệm"],chips:[{word:"dùng",idx:3},{word:"Con",idx:0},{word:"cách",idx:6},{word:"người",idx:1},{word:"nhiệm",idx:9},{word:"phải",idx:2},{word:"trách",idx:8},{word:"AI",idx:4},{word:"có",idx:7},{word:"một",idx:5}],successLine:"🌟 Tuyệt vời! Con đã hiểu trọn vẹn hành trình AI Adventure!"},
+    {type:"quiz",id:"s4",mood:"hopeful",bubble:["Câu hỏi cuối cùng! Bạn đã sẵn sàng chưa? 🌟"],q:"Khi dùng AI, điều quan trọng nhất là gì?",opts:[{id:"a",t:"🌟 Dùng AI để giúp người và làm điều tốt",ok:true},{id:"b",t:"🤖 Để AI tự làm mọi thứ thay mình"},{id:"c",t:"🔒 Giữ AI cho riêng mình không chia sẻ"}],xp:20,ok:"🌟 Tuyệt vời! AI là công cụ — sức mạnh của nó phụ thuộc vào con người dùng nó!",bad:"💡 Gợi ý: AI chỉ là công cụ — điều quan trọng là NGƯỜI dùng nó như thế nào!"},
+    {type:"super-ending",id:"s5",mood:"sparkle",bubble:["CẢM ƠN BẠN!!! 🌟🌟🌟","Nhờ bạn giúp mình qua 10 tập học — mình đã lấy lại TOÀN BỘ ký ức!","Giờ mình có thể trở về hành tinh Techno rồi! Nhưng trước tiên...","Mình muốn tặng bạn một điều đặc biệt! ✨"],rewardLine:"🌟 HOÀN THÀNH AI ADVENTURE! 🌟"},
+  ]};
+
+
+// ════════════════════════════════════════
+// BUILD SELECTOR
+// ════════════════════════════════════════
+function buildSelector(){
+  const grid=document.getElementById("ep-grid");
+  const got=getCrystals();
+  grid.innerHTML=EP_META.map(m=>`
+    <button type="button" class="ep-card" onclick="startEp(${m.num})">
+      ${got.includes(m.num)?`<span class="ep-done">${m.crystal} Đã có</span>`:m.done?`<span class="ep-done">✓ Có sẵn</span>`:""}
+      <div class="ep-num">Tập ${m.num}</div>
+      <div class="ep-emoji">${m.emoji}</div>
+      <div class="ep-name">${m.name}</div>
+      <div class="ep-concept">${m.concept}</div>
+    </button>`).join("");
+  renderCrystalMap();
+}
+buildSelector();
+
+// ════ EP4 COLLECT ════
+function collectItem(id){
+  const scene=G.ep.scenes[G.si];
+  const item=scene.items.find(i=>i.id===id);
+  if(!item||G.placements[id]) return;
+  if(!item.good){
+    // brief red flash on wrong item
+    const btn=document.querySelector(`button[onclick="collectItem('${id}')"]`);
+    if(btn){btn.style.background="rgba(255,107,157,.3)";setTimeout(()=>btn.style.background="",400);}
+    return;
+  }
+  gs({placements:{...G.placements,[id]:true}});
+}
+
+// ════ EP5 PIXEL — redesigned ════
+function choosePixelShape(id){
+  const SIZE=G.ep.scenes[G.si].gridSize||5;
+  gs({pixelChosen:id, pixelGrid:Array(SIZE*SIZE).fill(false), pixelGuess:null});
+}
+function togglePixel(i){
+  const ng=[...(G.pixelGrid||[])]; ng[i]=!ng[i];
+  gs({pixelGrid:ng});
+}
+function clearPixels(){
+  const SIZE=G.ep.scenes[G.si].gridSize||5;
+  gs({pixelGrid:Array(SIZE*SIZE).fill(false),pixelGuess:null});
+}
+function pixelGuess(){
+  const scene=G.ep.scenes[G.si];
+  const grid=G.pixelGrid||[];
+  const painted=grid.filter(Boolean).length;
+  const chosen=G.pixelChosen;
+  const shapes=scene.teachShapes||[];
+  const chosenShape=shapes.find(s=>s.id===chosen);
+  // "AI recognition": compare painted pixels against template
+  const template=chosenShape?.pixels||[];
+  const SIZE=scene.gridSize||5, TOTAL=SIZE*SIZE;
+  let overlap=0;
+  grid.forEach((v,i)=>{ if(v && template.includes(i)) overlap++; });
+  const accuracy=painted>0?(overlap/Math.max(painted,template.length)):0;
+  let result;
+  if(accuracy>=0.45){
+    // correct — AI recognized
+    result={emoji:chosenShape.emoji, label:chosenShape.label, correct:true};
+  } else {
+    // wrong — pick a random other shape
+    const wrong=shapes.filter(s=>s.id!==chosen);
+    const w=wrong[Math.floor(Math.random()*wrong.length)]||{emoji:'❓',label:'Không biết'};
+    result={emoji:w.emoji, label:w.label, correct:false};
+  }
+  gs({pixelGuess:result});
+}
+function goNextPixel(){
+  gs({pixelGrid:null,pixelGuess:null,pixelChosen:null});
+  goNext();
+}
+
+// ════ EP6 MATCH ════
+function matchImg(pairId){
+  if(!G.sel) return;
+  if(G.sel===pairId){
+    gs({placements:{...G.placements,[pairId]:true},sel:null});
+  } else {
+    gs({sel:null});
+  }
+}
+
+// ════ EP7 PREFERENCE ════
+function pickPref(optId,val){
+  const picks=[...(G.prefPicks||[]),val];
+  const round=(G.prefRound||0)+1;
+  const scene=G.ep.scenes[G.si];
+  if(round>=scene.rounds.length){
+    const key=picks.join("+");
+    const pred=scene.predictions[key]||{e:"🎁",l:"Bất ngờ đặc biệt"};
+    gs({prefPicks:picks,prefRound:round,prefPredicted:pred});
+  } else {
+    gs({prefPicks:picks,prefRound:round});
+  }
+}
+
+// ════ EP8 ROBOT ════
+function addMove(dir){
+  const moves=[...(G.robotMoves||[])];
+  const scene=G.ep.scenes[G.si];
+  if(moves.length>=scene.maxMoves) return;
+  gs({robotMoves:[...moves,dir],robotPos:scene.start,robotRunning:false});
+}
+function resetRobot(){ gs({robotMoves:[],robotPos:G.ep.scenes[G.si].start,robotRunning:false}); }
+function runRobot(){
+  const moves=G.robotMoves||[];
+  const scene=G.ep.scenes[G.si];
+  const dirs=[[0,-1],[0,1],[-1,0],[1,0]]; // up down left right
+  let pos=[...scene.start];
+  let i=0;
+  const step=()=>{
+    if(i>=moves.length){ gs({robotPos:pos,robotRunning:false}); return; }
+    const [dx,dy]=dirs[moves[i]];
+    pos=[Math.max(0,Math.min(scene.grid-1,pos[0]+dx)),Math.max(0,Math.min(scene.grid-1,pos[1]+dy))];
+    gs({robotPos:[...pos],robotRunning:true});
+    i++; setTimeout(step,400);
+  };
+  step();
+}
+
+// ════ EP9 PAINT ════
+function setPaintColor(c){ gs({paintColor:c}); }
+function paintZone(id){
+  const c=G.paintColor||"#FF6B9D";
+  gs({paintColors:{...(G.paintColors||{}),[id]:c}});
+}
+
+// ════ EP10 ETHICS ════
+function selectEthics(id){ gs({sel:G.sel===id?null:id}); }
+function sortEthics(isGood){ if(!G.sel) return; gs({placements:{...G.placements,[G.sel]:isGood},sel:null}); }
+
+// ════ EP10 SUPER ENDING ════
+function triggerTransform(){ gs({superPhase:1}); }
+
+
+// ── iOS: force tap→click on any div/span with onclick ────────
+(function(){
+  document.addEventListener('touchend', function(e){
+    var el = e.target;
+    for(var i=0; i<5; i++){
+      if(!el || el===document.body) break;
+      var tag = el.tagName;
+      if(tag==='BUTTON'||tag==='A'||tag==='INPUT') break;
+      if(el.hasAttribute('onclick')){
+        e.preventDefault();
+        el.click();
+        return;
+      }
+      el = el.parentElement;
+    }
+  }, {passive:false});
+})();
+
+
+// ── Loading progress ──────────────────────────────────────────
+(function(){
+  var bar = document.getElementById('load-bar');
+  var overlay = document.getElementById('loading');
+  if(!bar || !overlay) return;
+  var p = 0;
+  var iv = setInterval(function(){
+    p = Math.min(p + Math.random()*15, 90);
+    bar.style.width = p + '%';
+  }, 100);
+  window.addEventListener('load', function(){
+    clearInterval(iv);
+    bar.style.width = '100%';
+    setTimeout(function(){ overlay.style.display = 'none'; }, 400);
+  });
+  // Fallback: ẩn sau 3 giây dù có lỗi hay không
+  setTimeout(function(){
+    clearInterval(iv);
+    overlay.style.display = 'none';
+  }, 3000);
+})();
+
+// ── Global error handler (hiện thông báo thay vì trang trắng) ─
+window.onerror = function(msg, src, line){
+  var ov = document.getElementById('loading');
+  if(ov) ov.style.display = 'none';
+  var err = document.getElementById('err-box');
+  if(!err){
+    err = document.createElement('div');
+    err.id = 'err-box';
+    err.style.cssText = 'position:fixed;bottom:20px;left:16px;right:16px;background:#FF6B9D;color:#fff;border-radius:16px;padding:16px;font-size:14px;z-index:9998;font-family:sans-serif';
+    document.body.appendChild(err);
+  }
+  err.innerHTML = '⚠️ Lỗi kỹ thuật: ' + msg + '<br><small>Vui lòng mở bằng trình duyệt Safari hoặc Chrome</small>';
+  return false;
+};
+
+
+// ── Phát hiện WebView Zalo/Facebook → hướng dẫn mở Safari ────
+(function(){
+  var ua = navigator.userAgent || '';
+  var isZalo = /ZaloApp|ZaloBrowser/i.test(ua);
+  var isFBWebView = /FBAN|FBAV|FB_IAB/i.test(ua);
+  var isLine = /Line\//i.test(ua);
+  var isRestricted = isZalo || isFBWebView || isLine;
+  if(isRestricted){
+    var banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#FFD93D;color:#5C4400;padding:14px 16px;font-size:15px;font-weight:700;font-family:sans-serif;text-align:center;';
+    banner.innerHTML = '📱 Để chơi đủ 10 tập: bấm ··· (3 chấm) → <b>Mở bằng Safari</b> hoặc <b>Mở bằng trình duyệt</b>';
+    document.body.prepend(banner);
+  }
+})();
+
+</script>
+</body>
+</html>
